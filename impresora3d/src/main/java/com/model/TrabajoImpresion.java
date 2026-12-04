@@ -27,8 +27,9 @@ public abstract class TrabajoImpresion {
         this.idCliente = idCliente;
     }
 
-    public abstract int CalcularPrecioPorPeso();
-    public abstract int CalcularPrecioPorTamaño();
+    public abstract String getTipo();
+    public abstract int CalcularPrecio();
+    public abstract String Detalle();
 
     public int getId() {
         return id;
