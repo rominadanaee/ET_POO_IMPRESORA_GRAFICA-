@@ -1,5 +1,5 @@
 package com.model;
 
-public class GranFormato {
+public class GranFormato extends TrabajoImpresion{
     
 }
