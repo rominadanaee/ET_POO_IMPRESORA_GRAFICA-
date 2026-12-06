@@ -1,6 +1,6 @@
 CREATE TABLE Impresora (
     id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    codioTrabajo VARCHAR2(6) NOT NULL,
+    codigoTrabajo VARCHAR2(6) NOT NULL,
     tipo VARCHAR2(20) NOT NULL,
     fechaDeEntrega DATE NOT NULL,
     precioInicial NUMBER NOT NULL,
