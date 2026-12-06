@@ -5,6 +5,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 
 import com.database.conexionDB;
@@ -68,10 +69,24 @@ public class ImpresoraDAO {
         ArrayList<TrabajoImpresion> lista = new  ArrayList<>();
 
         String sql = "SELECT id, CodigoTrabajo, tipo, fechaDeEntrega, precioInicial, estado, mililitroResina, 
-        pesoGramos, anchoPulgadas, id_cliente" + " FROM impresora WHERE id = ?"
+        pesoGramos, anchoPulgadas, id_cliente" + " FROM impresora ORDER BY id DESC"
 
         try(Connection conn = conexionDB.ObtenetenerConexion(); 
         PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery() ) {
+
+            while (rs.next()) {
+
+                int id = rs.getInt("id");
+                String codigo = rs.getString("codigo");
+                String tipo = rs.getString("tipo");
+                int fechaDeEntrega = rs.getInt("fechaDeEntrega");
+                LocalDate fecha = rs.getInt("fecha").toLocalDate();
+                int precioInicial = rs.getInt("precioinicial");
+                String estado = rs.getInt("estado");
+                int idCliente =  rs.getInt("idCliente");
+
+                
+            }
             
         } catch (Exception e) {
             // TODO: handle exception
