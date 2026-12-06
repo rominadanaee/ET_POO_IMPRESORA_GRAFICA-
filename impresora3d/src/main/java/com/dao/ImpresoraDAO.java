@@ -16,10 +16,10 @@ import com.model.TrabajoImpresion;
 
 public class ImpresoraDAO {
 
-    Public boolean Insertar (Trabajo trabajo){
+    public boolean Insertar (TrabajoImpresion trabajo){
 
         String sql = "INSERT INTO impresora (CodigoTrabajo, tipo, fechaDeEntrega, 
-        precioInicial, estado, mililitrosResina, pesoGramos, Anchopulgadas,id_cliente )" + "VALUES (?,?,?,?,?,?,?,?)";
+        precioInicial, estado, mililitroResina, pesoGramos, Anchopulgadas,id_cliente )" + "VALUES (?,?,?,?,?,?,?,?, ?)";
 
         try( Connection conn = conexionDB.ObtenetenerConexion();
          PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -56,6 +56,9 @@ public class ImpresoraDAO {
                 ps.setNull(8, java.sql.Types.NUMERIC);
                 
             }
+
+            ps.setInt(9, trabajo.getIdCliente());
+            return  ps.executeUpdate() > 0;
             
         } catch (Exception e) {
             System.out.println("error al insertar los datos:" + e.getMessage());
@@ -69,7 +72,7 @@ public class ImpresoraDAO {
         ArrayList<TrabajoImpresion> lista = new  ArrayList<>();
 
         String sql = "SELECT id, CodigoTrabajo, tipo, fechaDeEntrega, precioInicial, estado, mililitroResina, 
-        pesoGramos, anchoPulgadas, id_cliente" + " FROM impresora ORDER BY id DESC"
+        pesoGramos, anchoPulgadas, id_cliente" + " FROM impresora ORDER BY id DESC";
 
         try(Connection conn = conexionDB.ObtenetenerConexion(); 
         PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery() ) {
@@ -114,14 +117,14 @@ public class ImpresoraDAO {
     public  boolean actualizar(TrabajoImpresion trabajo){
 
         String sql = "UPDATE SET impresora CodigoTrabajo = ?, tipo =?, fechaDeEntrega=?, 
-        precioInicial=? , estado = ?, mililitrosResina = ?, pesoGramos =?, Anchopulgadas =?,id_cliente =?" +" WHERE id = ?"
+        precioInicial=? , estado = ?, mililitrosResina = ?, pesoGramos =?, Anchopulgadas =?,id_cliente =?" +" WHERE id = ?";
 
-        try(Connection conn = conexionDB.ObtenetenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
+        try(Connection conn = conexionDB.obtenetenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, trabajo.getCodigoTrabajo());
             ps.setString(2, trabajo.getTipo());
-            ps.setString(3, trabajo.getFechaDeEntrega());
-            ps.setString(4, trabajo.getPrecioInicial());
+            ps.setInt(3, trabajo.getFechaDeEntrega());
+            ps.setInt(4, trabajo.getPrecioInicial());
             ps.setString(5, trabajo.getEstado());
 
             if (trabajo instanceof Resina) {
