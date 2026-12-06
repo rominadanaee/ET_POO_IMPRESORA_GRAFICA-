@@ -1,7 +1,11 @@
 package com.dao;
 
+import java.net.ConnectException;
+import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 
 import com.database.conexionDB;
 import com.model.Filamento;
@@ -16,7 +20,9 @@ public class ImpresoraDAO {
         String sql = "INSERT INTO impresora (CodigoTrabajo, tipo, fechaDeEntrega, 
         precioInicial, estado, mililitrosResina, pesoGramos, Anchopulgadas,id_cliente )" + "VALUES (?,?,?,?,?,?,?,?)";
 
-        try( PreparedStatement ps = conexionDB.PreparedStatement(sql)) {
+        try( Connection conn = conexionDB.ObtenetenerConexion();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+
             ps.setString(1, trabajo.getCodigoTrabajo());
             ps.setString(2, trabajo.getTipo());
             ps.setString(3, trabajo.getFechaDeEntrega());
@@ -55,6 +61,23 @@ public class ImpresoraDAO {
             return  false;
     
         }
+    }
+
+    public ArrayList <TrabajoImpresion> ObtenerTodos() {
+
+        ArrayList<TrabajoImpresion> lista = new  ArrayList<>();
+
+        String sql = "SELECT id, CodigoTrabajo, tipo, fechaDeEntrega, precioInicial, estado, mililitroResina, 
+        pesoGramos, anchoPulgadas, id_cliente" + " FROM impresora WHERE id = ?"
+
+        try(Connection conn = conexionDB.ObtenetenerConexion(); 
+        PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery() ) {
+            
+        } catch (Exception e) {
+            // TODO: handle exception
+        }
+
+
     }
     
 }
