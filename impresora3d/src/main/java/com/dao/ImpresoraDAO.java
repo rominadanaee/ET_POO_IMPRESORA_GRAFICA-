@@ -64,9 +64,11 @@ public class ImpresoraDAO {
                 
                 } catch (Exception e) {
                     System.out.println("error al insertar los datos:" + e.getMessage());
+                    return false;
                     
-                    
-                }return false;
+                }
+
+        
 
 
     }
@@ -96,14 +98,14 @@ public class ImpresoraDAO {
                     int ml = rs.getInt("mililitroResina");
                     lista.add(new Resina(id,codigo, fecha, precioInicial, Estado, idCliente, ml));
                     
-                } else if ("Filamneto".equalsIgnoreCase(sql)) {
+                } else if ("Filamneto".equalsIgnoreCase(tipo)) {
                     int gramos = rs.getInt("pesogramos");
                     lista.add(new Filamento(id,codigo, fecha, precioInicial, Estado, idCliente, gramos));
 
                 
                     
                     
-                }else if ("Granformato".equalsIgnoreCase(sql)) {
+                }else if ("Granformato".equalsIgnoreCase(tipo)) {
                     int pulgadas = rs.getInt("anchoPulgadas");
                     lista.add(new GranFormato(codigo, fecha, precioInicial, Estado, idCliente, pulgadas));
                     
@@ -117,7 +119,55 @@ public class ImpresoraDAO {
         return lista;
 
 
+    }
 
+    public boolean actualizar(TrabajoImpresion trabajo){
+
+        String sql = "UPDATE impresora SET codioTrabajo = ?, tipo = ?, fechaDeEntrega = ?, "
+                + "precioInicial = ?, estado = ?, mililitroResina = ?, pesoGramos = ?, "
+                + "anchoPulgadas = ?, id_cliente = ? WHERE id = ?";
+
+                try(Connection conn = conexionDB.conexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
+
+                ps.setString(1, trabajo.getCodigoTrabajo());
+                ps.setString(2, trabajo.getTipo());
+                ps.setDate(3, trabajo.getFechaDeEntrega() != null ? Date.valueOf(trabajo.getFechaDeEntrega()) : null);
+                ps.setInt(4, trabajo.getPrecioInicial());
+                ps.setString(5, trabajo.getEstado());
+
+                
+                if (trabajo instanceof Resina) {
+                Resina r = (Resina) trabajo;
+                ps.setInt(6, r.getMililitroResina());
+                ps.setNull(7, java.sql.Types.NUMERIC);
+                ps.setNull(8, java.sql.Types.NUMERIC);
+            } else if (trabajo instanceof Filamento) {
+                Filamento f = (Filamento) trabajo;
+                ps.setNull(6, java.sql.Types.NUMERIC);
+                ps.setInt(7, f.getPesoGramos());
+                ps.setNull(8, java.sql.Types.NUMERIC);
+            } else if (trabajo instanceof GranFormato) {
+                GranFormato g = (GranFormato) trabajo;
+                ps.setNull(6, java.sql.Types.NUMERIC);
+                ps.setNull(7, java.sql.Types.NUMERIC);
+                ps.setInt(8, g.getAnchoPulgadas());
+            } else {
+                ps.setNull(6, java.sql.Types.NUMERIC);
+                ps.setNull(7, java.sql.Types.NUMERIC);
+                ps.setNull(8, java.sql.Types.NUMERIC);
+            }
+
+            ps.setInt(9, trabajo.getIdCliente());
+            ps.setInt(10, trabajo.getId());
+            return ps.executeUpdate() > 0;
+
+                    
+                } catch (Exception e) {
+                    System.out.println("error al actualizar el trabajo:" + e.getMessage());
+                    return  false;
+                }
+
+                
 
 
     }
