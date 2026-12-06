@@ -98,14 +98,14 @@ public class ImpresoraDAO {
                     int ml = rs.getInt("mililitroResina");
                     lista.add(new Resina(id,codigo, fecha, precioInicial, Estado, idCliente, ml));
                     
-                } else if ("Filamneto".equalsIgnoreCase(tipo)) {
+                } else if ("Filamento".equalsIgnoreCase(tipo)) {
                     int gramos = rs.getInt("pesogramos");
                     lista.add(new Filamento(id,codigo, fecha, precioInicial, Estado, idCliente, gramos));
 
                 
                     
                     
-                }else if ("Granformato".equalsIgnoreCase(tipo)) {
+                }else if ("Granformato".equalsIgnoreCase(tipo)|| "Gran formato".equalsIgnoreCase(tipo)) {
                     int pulgadas = rs.getInt("anchoPulgadas");
                     lista.add(new GranFormato(codigo, fecha, precioInicial, Estado, idCliente, pulgadas));
                     
@@ -166,16 +166,30 @@ public class ImpresoraDAO {
                     System.out.println("error al actualizar el trabajo:" + e.getMessage());
                     return  false;
                 }
+            }
 
+                public boolean eliminar(int id) {
+                String sql = "DELETE FROM impresora WHERE id = ?";
+
+                try(Connection conn = conexionDB.conexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
+                   
+                    ps.setInt(1, id);
+                    return ps.executeUpdate() > 0;
                 
+                
+                
+                } catch (Exception e) {
+            System.out.println("error al eliminar:" + e.getMessage());
+            return false;
+
+        }
+    } 
+} 
 
 
-    }
 
 
 
-
-
-    }
+    
 
     
