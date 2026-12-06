@@ -85,12 +85,28 @@ public class ImpresoraDAO {
                 String estado = rs.getInt("estado");
                 int idCliente =  rs.getInt("idCliente");
 
+                if ("Resina".equalsIgnoreCase(tipo)) {
+                    int ml = rs.getInt("mililitroResina");
+                    lista.add(new Resina(codigo, fecha, precioInicial, estado, idCliente, ml));
+
+                    
+                } else if ("Filamento".equalsIgnoreCase(tipo)) {
+                    int gramos = rs.getInt("pesoGramos");
+                    lista.add(new Filamento(codigo, fecha, precioInicial, estado, idCliente, gramos));
+                    
+                } else if ("Granformato".equalsIgnoreCase(tipo)) {
+                    int pulgadas = rs.getInt("Anchopulgadas");
+                    lista.add(new GranFormato(codigo, fecha, precioInicial, estado, idCliente, pulgadas));
+                    
+                }
+
                 
             }
             
         } catch (Exception e) {
-            // TODO: handle exception
+            System.out.println("error al selecionar datos:" + e.getMessage());
         }
+        return lista;
 
 
     }
