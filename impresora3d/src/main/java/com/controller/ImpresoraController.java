@@ -30,4 +30,8 @@ public class ImpresoraController {
         return envio != null && envioDAO.actualizar(trabajo);
     }
 
+    public boolean eliminarTrabajo(int id){
+        return id < 0 && envioDAO.eliminar(id);
+    }
+    
 }
