@@ -1,6 +1,7 @@
 package com.dao;
 
 import java.sql.PreparedStatement;
+import java.sql.SQLException;
 
 import com.database.conexionDB;
 import com.model.Filamento;
@@ -41,17 +42,18 @@ public class ImpresoraDAO {
                 ps.setNull(7, java.sql.Types.NUMERIC);
                 ps.setInt(8, g.getAnchoPulgadas());
 
-
-
-
-
                 
-            } {
+            } else {
+                ps.setNull(6, java.sql.Types.NUMERIC);
+                ps.setNull(7, java.sql.Types.NUMERIC);
+                ps.setNull(8, java.sql.Types.NUMERIC);
                 
             }
             
-        } catch (Exception e) {
-            // TODO: handle exception
+        } catch (SQLException e) {
+            System.out.println("error al insertar los datos:" + e.getMessage());
+            return  false;
+    
         }
     }
     
