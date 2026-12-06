@@ -3,6 +3,9 @@ package com.dao;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
+import java.util.ArrayList;
+import java.sql.ResultSet;
+import java.time.LocalDate;
 
 import com.database.conexionDB;
 import com.model.Filamento;
@@ -55,6 +58,9 @@ public class ImpresoraDAO {
                 ps.setNull(8, java.sql.Types.NUMERIC);
                     
                 }
+
+                ps.setInt(9, trabajo.getIdCliente());
+                return ps.executeUpdate() > 0;
                 
                 } catch (Exception e) {
                     System.out.println("error al insertar los datos:" + e.getMessage());
@@ -62,10 +68,61 @@ public class ImpresoraDAO {
                     
                 }return false;
 
+
+    }
+
+    public ArrayList<TrabajoImpresion> Obtenertodos(){
+        ArrayList<TrabajoImpresion> lista = new ArrayList<>();
+
+        String sql = "SELECT id, codioTrabajo, tipo, fechaDeEntrega, precioInicial, estado, "
+        + "mililitroResina, pesoGramos, anchoPulgadas, id_cliente "
+        + "FROM impresora ORDER BY id DESC";
+
+        try( Connection conn = conexionDB.conexion(); PreparedStatement ps = conn.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+
+                int id = rs.getInt("id");
+                String codigo = rs.getString("codioTrabajo");
+                String tipo = rs.getString("tipo");
+                Date sqlFecha = rs.getDate("fechaDeEntrega");
+                LocalDate fecha = sqlFecha != null ? sqlFecha.toLocalDate() : null;
+                int precioInicial = rs.getInt("precioInicial");
+                String Estado = rs.getString("estado");
+                int idCliente = rs.getInt("id_cliente");
+
+                if ("Resina".equalsIgnoreCase(tipo)) {
+                    int ml = rs.getInt("mililitroResina");
+                    lista.add(new Resina(id,codigo, fecha, precioInicial, Estado, idCliente, ml));
+                    
+                } else if ("Filamneto".equalsIgnoreCase(sql)) {
+                    int gramos = rs.getInt("pesogramos");
+                    lista.add(new Filamento(id,codigo, fecha, precioInicial, Estado, idCliente, gramos));
+
                 
+                    
+                    
+                }else if ("Granformato".equalsIgnoreCase(sql)) {
+                    int pulgadas = rs.getInt("anchoPulgadas");
+                    lista.add(new GranFormato(codigo, fecha, precioInicial, Estado, idCliente, pulgadas));
+                    
+                }
+             
+            }
+        } catch (Exception e) {
+            System.out.println("erroral seleccionar los datos:" + e.getMessage());
+        } 
+
+        return lista;
+
+
+
 
 
     }
+
+
 
 
 
