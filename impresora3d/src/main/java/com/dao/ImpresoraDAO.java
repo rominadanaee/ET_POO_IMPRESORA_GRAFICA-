@@ -159,9 +159,13 @@ public class ImpresoraDAO {
 
             
         } catch (Exception e) {
-            System.out.println("error al insertar los datos:" + e.getMessage());
+            System.out.println("error al actualizar los datos:" + e.getMessage());
             return  false;
         }
+    }
+
+    public boolean eliminar(int id){
+        String sql = "DELETE FROM impresora WHERE id = ?" 
     }
     
 }
