@@ -6,14 +6,16 @@ public class Cliente {
     private String numero;
     private String correo;
 
-    public Cliente(int id, String nombreCompleto, String numero, String correo){
-        this.id = id;
+    public Cliente() {
+    }
+
+    public Cliente(String nombreCompleto, String numero, String correo) {
         this.nombreCompleto = nombreCompleto;
         this.numero = numero;
         this.correo = correo;
     }
 
-    public Cliente(int id, String nombreCompleto, String numero, String correo){
+    public Cliente(int id, String nombreCompleto, String numero, String correo) {
         this.id = id;
         this.nombreCompleto = nombreCompleto;
         this.numero = numero;
@@ -33,27 +35,27 @@ public class Cliente {
     }
 
     public void setNombreCompleto(String nombreCompleto) {
-        nombreCompleto = nombreCompleto;
+        this.nombreCompleto = nombreCompleto;
     }
 
-    public String getNumero(){
+    public String getNumero() {
         return numero;
     }
 
-    public void setNumero(String numero){
-        this.numero = numero
+    public void setNumero(String numero) {
+        this.numero = numero;
     }
 
-    public String getContacto() {
-        return contacto;
+    public String getCorreo() {
+        return correo;
     }
 
-    public void setContacto(String contacto) {
-        this.contacto = contacto;
+    public void setCorreo(String correo) {
+        this.correo = correo;
     }
 
-    public String toString(){
-        return id + " || " + nombreCompleto + " || " + numero " || " + correo;
-    };
-
+    @Override
+    public String toString() {
+        return id + " || " + nombreCompleto + " || " + numero + " || " + correo;
+    }
 }

@@ -11,12 +11,12 @@ public class GranFormato extends TrabajoImpresion{
     }
 
     public GranFormato(String codigoTrabajo, LocalDate fechaDeEntrga, int precioInicial, String estado, int idCliente, int anchoPulgadas){
-        super(codigoTrabajo, fechaDeEntrga, precioInicial, estado, idCliente)
+        super(codigoTrabajo, fechaDeEntrga, precioInicial, estado, idCliente);
         this.anchoPulgadas = anchoPulgadas;
     }
     
     public String getTipo(){
-        return "Gran formato"
+        return "Granformato";
     };
 
     public int CalcularPrecio(){

@@ -53,7 +53,29 @@ public class ClienteDAO {
 
         return lista;
 
+        }
 
-    }
+        public boolean actualizar(Cliente cliente){
+            String sql = "UPDATE cliente SET nombre = ?, Contacto = ?, correo = ? WHERE id = ?";
+            
+            try(Connection conn = conexionDB.conexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, cliente.getNombreCompleto());
+                ps.setString(2, cliente.getNumero());
+                ps.setString(3, cliente.getCorreo());
+                ps.setInt(4, cliente.getId());
+
+                return  ps.executeUpdate() > 0;
+
+
+                
+            } catch (Exception e) {
+                System.out.println("error al actualizar los datos:" + e.getMessage());
+                return false;
+            }
+
+            
+        }
+
+
     
 }
