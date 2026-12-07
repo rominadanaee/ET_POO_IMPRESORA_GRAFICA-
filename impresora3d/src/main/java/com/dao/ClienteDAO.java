@@ -1,6 +1,8 @@
 package com.dao;
 
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.ArrayList;
 import java.sql.Connection;
 
 import com.database.conexionDB;
@@ -24,6 +26,34 @@ public class ClienteDAO {
             System.out.println("error al insertar al cliente");
             return false;
         }
+    }
+
+    public ArrayList <Cliente> ObtenerTodos(){
+        ArrayList<Cliente> lista = new ArrayList<>();
+
+        String sql = "SELECT id, nombre, Contacto, correo FROM cliente ORDER BY id DESC";
+
+        try(Connection conn = conexionDB.conexion(); PreparedStatement ps = conn.prepareStatement(sql); 
+        ResultSet rs = ps.executeQuery()) {
+
+            while ( rs.next()) {
+
+                int id = rs.getInt("id");
+                String nombre = rs.getString("nombre");
+                String Contacto = rs.getString("Contacto");
+                String correo = rs.getString("correo");
+
+                lista.add(new Cliente(id,nombre, Contacto, correo));
+                
+            }
+            
+        } catch (Exception e) {
+            System.out.println("Error al obtener clientes:"+ e.getMessage());
+        }
+
+        return lista;
+
+
     }
     
 }
