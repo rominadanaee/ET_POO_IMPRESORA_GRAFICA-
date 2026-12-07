@@ -1,14 +1,25 @@
 package com.impresora3d;
 
+import com.controller.ClienteController;
 import com.controller.ImpresoraController;
+import com.model.Cliente;
+import com.model.Filamento;
+import com.model.GranFormato;
+import com.model.Resina;
 import com.model.TrabajoImpresion;
 
+import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
@@ -18,7 +29,10 @@ import javafx.scene.layout.VBox;
 public class ImpresoraView {
 
     private ImpresoraController controller;
-    // falta el cliente controller lol
+    private ClienteController clienteController;
+
+    private ObservableList<TrabajoImpresion> listaTrabajos;
+    private TextField txtBuscar;
     private TableView<TrabajoImpresion> tablaImpresiones;
 
     private ComboBox<String> cmbTipo;
@@ -30,6 +44,7 @@ public class ImpresoraView {
     private TextField txtNombreCliente;
     private TextField txtTelefono;
     private TextField txtCorreo;
+    private ComboBox<Cliente> cmbCliente;
 
     private VBox panelResina;
     private TextField txtMililitroResina;
@@ -46,6 +61,8 @@ public class ImpresoraView {
 
     public ImpresoraView() {
         this.controller = new ImpresoraController();
+        this.clienteController = new ClienteController();
+        this.listaTrabajos = FXCollections.observableArrayList();
     }
 
     public Scene crearEscena() {
@@ -56,6 +73,7 @@ public class ImpresoraView {
         HBox raiz = new HBox(20, panelFormulario, panelTabla);
         raiz.setPadding(new Insets(20));
 
+        cargarClientes();
         cargarDatosEnTabla();
 
         return new Scene(raiz, 1000, 560);
@@ -74,6 +92,9 @@ public class ImpresoraView {
         cmbTipo.setMaxWidth(Double.MAX_VALUE);
 
         txtFechaDeEntrega = new DatePicker();
+        txtFechaDeEntrega.setMaxWidth(Double.MAX_VALUE);
+        
+        txtPrecioInicial = new TextField();
         txtPrecioInicial.setPromptText("Ej: 15000");
 
         txtEstado = new ComboBox<>();
@@ -83,13 +104,28 @@ public class ImpresoraView {
         txtNombreCliente = new TextField();
         txtTelefono = new TextField();
         txtCorreo = new TextField();
+
+        cmbCliente = new ComboBox<>();
+        cmbCliente.setPromptText("elige un cliente");
+        cmbCliente.setMaxWidth(Double.MAX_VALUE);
+
+
+        txtMililitroResina = new TextField();
+        txtMililitroResina.setPromptText("Ej: 120");
+        panelResina = new VBox(6, new Label("Resina (ml)"), txtMililitroResina);
+
+
+
+        
         txtAnchoPulgadas = new TextField();
         txtAnchoPulgadas.setPromptText("Ej: 24");
-        panelGranFormato = new VBox(6, new Label("Ancho (pulgadas):"), txtAnchoPulgadas);√
+        panelGranFormato = new VBox(6, new Label("Ancho (pulgadas):"), txtAnchoPulgadas);
 
         txtPesoGramos = new TextField();
         txtPesoGramos.setPromptText("Ej: 500");
         panelFilamento = new VBox(6, new Label("Peso (gramos):"), txtPesoGramos);
+
+
 
         actualizarVisibilidadTipo();
         cmbTipo.setOnAction(e -> actualizarVisibilidadTipo());
@@ -121,4 +157,162 @@ public class ImpresoraView {
         panel.setPrefWidth(330);
         return panel;
     }
+
+    private VBox crearPanelTabla() {
+
+        txtBuscar = new TextField();
+        txtBuscar.setPromptText("buscar por codigo tipo o trabajo");
+
+        FilteredList <TrabajoImpresion> listafiltrada = new FilteredList<>(listaTrabajos, p -> true);
+        txtBuscar.textProperty().addListener((obs, viejo, nuevo) -> {
+            String filtro = nuevo == null ? "" : nuevo.toLowerCase().trim();
+
+            
+            listafiltrada.setPredicate(item ->{   
+
+                if (filtro.isEmpty()) {
+                    return true;        
+                }
+
+                String cod = item.getCodigoTrabajo() != null ? item.getCodigoTrabajo().toLowerCase() : "";
+                String tip = item.getTipo() != null ? item.getTipo().toLowerCase() : "";
+                String est = item.getEstado() != null ? item.getEstado().toLowerCase() : "";
+                return cod.contains(filtro) || tip.contains(filtro) || est.contains(filtro);
+
+            });
+
+            });
+
+            tablaImpresiones = new TableView<>();
+            tablaImpresiones.setItems(listafiltrada);
+
+            TableColumn<TrabajoImpresion, Number> colID = new TableColumn<>("ID"); 
+            colID.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().getId()));
+            TableColumn<TrabajoImpresion, String> colCodigo = new TableColumn<>("Codigo");  
+            colCodigo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCodigoTrabajo()));
+            TableColumn<TrabajoImpresion, String> colTipo = new TableColumn<>("Tipo");
+            colTipo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipo()));
+            TableColumn<TrabajoImpresion, String> colFecha = new TableColumn<>("Entrega");
+            colFecha.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getFechaDeEntrega() 
+            != null ? c.getValue().getFechaDeEntrega().toString() : "" ));
+            TableColumn<TrabajoImpresion, String> colEstado = new TableColumn<>("Estado");
+            colEstado.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEstado()));
+            TableColumn<TrabajoImpresion, Number> colPrecioInicial = new TableColumn<>(" Precio Total");
+            colPrecioInicial.setCellValueFactory( c -> new SimpleIntegerProperty(c.getValue().CalcularPrecio()));
+            TableColumn<TrabajoImpresion,   String> colCliente = new TableColumn<>();
+            colCliente.setCellValueFactory( c -> new SimpleStringProperty(BuscarNombreCliente (c.getValue().getIdCliente())));
+            colCliente.setPrefWidth(150);
+
+        tablaImpresiones.getColumns().add(colID);
+        tablaImpresiones.getColumns().add(colCodigo);
+        tablaImpresiones.getColumns().add(colTipo);
+        tablaImpresiones.getColumns().add(colFecha);
+        tablaImpresiones.getColumns().add(colEstado);
+        tablaImpresiones.getColumns().add(colPrecioInicial);
+        tablaImpresiones.getColumns().add(colCliente);
+
+        tablaImpresiones.getSelectionModel().selectedItemProperty().addListener((obs, anterior, seleccionado) -> {
+
+            if ( seleccionado != null ) {
+
+                llenarFormulario(seleccionado);
+                
+            }
+        });
+
+        VBox.setVgrow(tablaImpresiones, Priority.ALWAYS);
+        return new  VBox(8, txtBuscar, tablaImpresiones);
+
+
+    }
+
+    private String BuscarNombreCliente (int idCliente) {
+
+        for (Cliente c : cmbCliente.getItems()) {
+
+            if (c.getId() == idCliente) {
+                return c.getNombreCompleto();
+                
+            }
+        }
+
+        return "";
+    }
+
+    private void actualizarVisibilidadTipo(){
+        String tipo = cmbTipo.getValue();
+
+        boolean esResina = "Resina".equals(tipo);
+        boolean esFilamneto = "Filamento".equals(tipo);
+        boolean esGranFormato = "GranFormato".equals(tipo);
+
+
+        panelResina.setVisible(esResina);
+        panelResina.setManaged(esResina);
+
+        panelFilamento.setVisible(esFilamneto);
+        panelFilamento.setManaged(esFilamneto);
+
+        
+        panelGranFormato.setVisible(esGranFormato);
+        panelFilamento.setManaged(esGranFormato);
+
+
+    }
+
+    private void cargarClientes(){
+        cmbCliente.getItems().setAll(clienteController.obtenerClientes());
+    }
+
+    private void cargarDatosEnTabla(){
+        listaTrabajos.setAll(controller.obtenerTrabajos());
+    }
+
+
+
+    private void llenarFormulario(TrabajoImpresion t) {
+        txtCodigoTrabajo.setText(t.getCodigoTrabajo());
+        txtFechaDeEntrega.setValue(t.getFechaDeEntrega());
+        txtPrecioInicial.setText(String.valueOf(t.getPrecioInicial()));
+        txtEstado.setValue(t.getEstado());
+
+        cmbCliente.setValue(null);
+
+        for(Cliente c: cmbCliente.getItems()) {
+            if (c.getId() == t.getIdCliente()) {
+                cmbCliente.setValue(c);
+                
+            }
+        }
+
+        txtMililitroResina.clear();
+        txtPesoGramos.clear();
+        txtAnchoPulgadas.clear();
+
+        if ( t instanceof Resina) {
+
+            Resina r = (Resina) t;
+            cmbTipo.setValue("Resina");
+            txtMililitroResina.setText(String.valueOf(r.getMililitroResina()));
+            
+        } else if ( t instanceof Filamento) {
+            Filamento f = (Filamento) t;
+            cmbTipo.setValue("Filamento");
+            txtPesoGramos.setText(String.valueOf(f.getPesoGramos()));
+        } else if (t instanceof GranFormato) {
+            GranFormato g = (GranFormato) t;
+            cmbTipo.setValue("Granformato");
+            txtAnchoPulgadas.setText(String.valueOf(g.getAnchoPulgadas()));
+            
+            
+        }
+        actualizarVisibilidadTipo();
+        lblMensajes.setText("Trabajo seleccionado");
+    }
+
+  
+
+
+
+
 }
