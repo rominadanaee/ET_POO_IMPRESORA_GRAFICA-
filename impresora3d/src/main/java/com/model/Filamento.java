@@ -15,17 +15,28 @@ public class Filamento extends TrabajoImpresion{
         this.pesoGramos = pesoGramos;
     }
 
+    
+    
+    @Override 
     public String getTipo(){
-        return "Filamento"
+        return "Filamento";
     };
 
     public int CalcularPrecio(){
 
-    };
-
-    public String Detalle(){
+        return getPrecioInicial() + (pesoGramos * 50);
 
     };
+
+   
+    public String Detalle() {
+    return "Código: " + getCodigoTrabajo()
+         + " | Tipo: " + getTipo()
+         + " | Peso: " + pesoGramos + "g"
+         + " | Precio: $" + CalcularPrecio()
+         + " | Estado: " + getEstado();
+}
+
 
     public int getPesoGramos() {
         return pesoGramos;

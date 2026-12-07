@@ -20,10 +20,17 @@ public class Resina extends TrabajoImpresion{
     };
     
     public int CalcularPrecio(){
+        return getPrecioInicial() + (mililitroResina * 80);
+
         
     };
 
     public String Detalle(){
+        return "Código: " + getCodigoTrabajo()
+             + " | Tipo: " + getTipo()
+             + " | Resina: " + mililitroResina + " ml"
+             + " | Precio: $" + CalcularPrecio()
+             + " | Estado: " + getEstado();
     };
     
     public int getMililitroResina() {

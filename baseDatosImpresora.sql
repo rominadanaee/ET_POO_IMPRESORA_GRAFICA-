@@ -16,4 +16,6 @@ CREATE TABLE cliente(
     nombre_completo VARCHAR2(50) NOT NULL,
     numero_telefono NUMBER NOT NULL,
     correo VARCHAR2(35)
+
+    
 );
