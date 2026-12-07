@@ -1,7 +1,5 @@
 package com.impresora3d;
 
-import javax.swing.Box;
-
 import com.controller.ImpresoraController;
 import com.model.TrabajoImpresion;
 
@@ -25,9 +23,9 @@ public class ImpresoraView {
 
     private ComboBox<String> cmbTipo;
     private TextField txtCodigoTrabajo;
-    private DatePicker fechaDeEntrega;
+    private DatePicker txtFechaDeEntrega;
     private TextField txtPrecioInicial;
-    private ComboBox<String> estado;
+    private ComboBox<String> txtEstado;
 
     private TextField txtNombreCliente;
     private TextField txtTelefono;
@@ -46,24 +44,24 @@ public class ImpresoraView {
 
     private int idSeleccionado = -1;
 
-    public ImpresoraView(){
-        this.controller = mew ImpresoraController();
+    public ImpresoraView() {
+        this.controller = new ImpresoraController();
     }
 
-    public scene crearEscena(){
+    public Scene crearEscena() {
         VBox panelFormulario = crearPanelFormulario();
-        Vbox panelTabla = crearPanelTabla();
+        VBox panelTabla = crearPanelTabla();
 
-        HBox.setHgrow(panelFormulario, Priority.ALWAYS);
-        HBox raiz = new Box(20, panelFormulario, panelTabla)
+        HBox.setHgrow(panelTabla, Priority.ALWAYS);
+        HBox raiz = new HBox(20, panelFormulario, panelTabla);
         raiz.setPadding(new Insets(20));
 
         cargarDatosEnTabla();
 
-        return new Scene(raiz, 1000, 560)
+        return new Scene(raiz, 1000, 560);
     }
 
-    private Vbox crearPanelFormulario() {
+    private VBox crearPanelFormulario() {
         Label lblTitulo = new Label("Gestion de Trabajos de Imprecion");
         lblTitulo.setStyle("-fx-font-size: 17px; -fx-font-weight: bold;");
 
@@ -71,29 +69,30 @@ public class ImpresoraView {
         txtCodigoTrabajo.setPromptText("Ej: TRB-001");
 
         cmbTipo = new ComboBox<>();
-        cmdTipo.getItems().addAll("Resina", "Filamento");
-        cmdTipo.setValue("Resina");
-        cmdTipo.setMaxWidth(Double.MAX_VALUE);
+        cmbTipo.getItems().addAll("Resina", "Filamento", "GranFormato");
+        cmbTipo.setValue("Resina");
+        cmbTipo.setMaxWidth(Double.MAX_VALUE);
 
-        txtFechaDeEntrega = new TextField();
+        txtFechaDeEntrega = new DatePicker();
         txtPrecioInicial.setPromptText("Ej: 15000");
 
-        txtEstado = new TextField();
-        txtEstado.setPromptText("Ej: Pendiente");
+        txtEstado = new ComboBox<>();
+        txtEstado.getItems().addAll("Pendiente", "En proceso", "Entregado");
+        txtEstado.setValue("Pendiente");
 
-        txtIdCliente = new TextField();
-        txtIdCliente.setPromptText("Ej: 1");
-
-        txtMililitroResina = new TextField();
-        txtMililitroResina.setPromptText("Ej: 250");
-        panelResina = new VBox(6, new Label("Mililitros de resina:"), txtMililitroResina);
+        txtNombreCliente = new TextField();
+        txtTelefono = new TextField();
+        txtCorreo = new TextField();
+        txtAnchoPulgadas = new TextField();
+        txtAnchoPulgadas.setPromptText("Ej: 24");
+        panelGranFormato = new VBox(6, new Label("Ancho (pulgadas):"), txtAnchoPulgadas);√
 
         txtPesoGramos = new TextField();
         txtPesoGramos.setPromptText("Ej: 500");
         panelFilamento = new VBox(6, new Label("Peso (gramos):"), txtPesoGramos);
 
         actualizarVisibilidadTipo();
-        cmdTipo.setOnAction(e -> actualizarVisibilidadTipo());
+        cmbTipo.setOnAction(e -> actualizarVisibilidadTipo());
 
         Button btnGuardar = new Button("Guardar");
         Button btnActualizar = new Button("Actualizar");
@@ -116,7 +115,7 @@ public class ImpresoraView {
                 new Label("Fecha de entrega:"), txtFechaDeEntrega,
                 new Label("Precio incial ($):"), txtPrecioInicial,
                 new Label("Estado:"), txtEstado,
-                new Label("ID cliente:"), txtIdCliente,
+                new Label("ID cliente:"), txtNombreCliente,
 
                 panelResina, panelFilamento, panelGranFormato, filaBotones, lblMensajes);
         panel.setPrefWidth(330);
