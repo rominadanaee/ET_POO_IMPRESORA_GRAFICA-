@@ -73,7 +73,21 @@ public class ClienteDAO {
                 return false;
             }
 
-            
+
+        }
+
+        public boolean eliminar(Cliente cliente){
+            String sql = "DELETE FROM cliente WHERE id = ?";
+            try(Connection conn = conexionDB.conexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
+
+                ps.setInt(1, cliente.getId());
+                return ps.executeUpdate() > 0;
+                
+            } catch (Exception e) {
+                System.out.println("error al eliminar cliente:" + e.getMessage());
+                return false;
+                
+            }
         }
 
 
