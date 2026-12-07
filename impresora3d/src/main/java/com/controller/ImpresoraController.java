@@ -17,11 +17,11 @@ public class ImpresoraController {
             String mililitroResinaTxt, String anchoPulgadasTxt, String pesoGramosTxt) {
         TrabajoImpresion trabajo = armarTrabajo(0, codigoTrabajo, tipo, fechaDeEntrega, precioInicialTxt,
                 estado, id_cliente, mililitroResinaTxt, anchoPulgadasTxt, pesoGramosTxt);
-        return trabajo != null && impresoraDAO.Insertar(trabajo);
+        return trabajo != null && impresoraDAO.insertar(trabajo);
     }
 
     public ArrayList<TrabajoImpresion> obtenerTrabajos() {
-        return impresoraDAO.ObtenerTodos();
+        return impresoraDAO.Obtenertodos();
     }
 
     public boolean actualizarTrabajo(int id, String codigoTrabajo, String tipo, String fechaDeEntrega,
