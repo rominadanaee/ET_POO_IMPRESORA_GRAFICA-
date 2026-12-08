@@ -26,6 +26,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
+
 public class ImpresoraView {
 
     private ImpresoraController controller;
@@ -40,6 +41,8 @@ public class ImpresoraView {
     private DatePicker txtFechaDeEntrega;
     private TextField txtPrecioInicial;
     private ComboBox<String> txtEstado;
+    private ComboBox<String> cmbFiltroTipo;
+    private FilteredList<TrabajoImpresion> listafiltrada;
 
     private TextField txtNombreCliente;
     private TextField txtTelefono;
@@ -62,7 +65,7 @@ public class ImpresoraView {
     public ImpresoraView() {
         this.controller = new ImpresoraController();
         this.clienteController = new ClienteController();
-        this.listaTrabajos = FXCollections.observableArrayList();
+        this.listaTrabajos = new FilteredList<>(listaTrabajos, p -> true);
     }
 
     public Scene crearEscena() {
@@ -162,26 +165,17 @@ public class ImpresoraView {
 
         txtBuscar = new TextField();
         txtBuscar.setPromptText("buscar por codigo tipo o trabajo");
+        HBox.setHgrow(txtBuscar, Priority.ALWAYS);
 
-        FilteredList <TrabajoImpresion> listafiltrada = new FilteredList<>(listaTrabajos, p -> true);
-        txtBuscar.textProperty().addListener((obs, viejo, nuevo) -> {
-            String filtro = nuevo == null ? "" : nuevo.toLowerCase().trim();
+        cmbFiltroTipo = new ComboBox<>();
+        cmbFiltroTipo.getItems().addAll("Todos", "Resina", "Filamento", "GranFormato");
+        cmbFiltroTipo.setValue("Todos");
 
-            
-            listafiltrada.setPredicate(item ->{   
+        HBox barraFiltros = new HBox(8, txtBuscar, cmbFiltroTipo);
 
-                if (filtro.isEmpty()) {
-                    return true;        
-                }
+        txtBuscar.textProperty().addListener((obs, viejo, nuevo) -> aplicarFiltroCombinado());
+        cmbFiltroTipo.setOnAction(e -> aplicarFiltroCombinado());
 
-                String cod = item.getCodigoTrabajo() != null ? item.getCodigoTrabajo().toLowerCase() : "";
-                String tip = item.getTipo() != null ? item.getTipo().toLowerCase() : "";
-                String est = item.getEstado() != null ? item.getEstado().toLowerCase() : "";
-                return cod.contains(filtro) || tip.contains(filtro) || est.contains(filtro);
-
-            });
-
-            });
 
             tablaImpresiones = new TableView<>();
             tablaImpresiones.setItems(listafiltrada);
@@ -221,9 +215,31 @@ public class ImpresoraView {
         });
 
         VBox.setVgrow(tablaImpresiones, Priority.ALWAYS);
-        return new  VBox(8, txtBuscar, tablaImpresiones);
+        return new  VBox(8, barraFiltros, tablaImpresiones);
 
 
+    }
+
+    private void aplicarFiltroCombinado(){
+
+        String filtroTexto = txtBuscar.getText() == null ? "" : txtBuscar.getText().toLowerCase().trim();
+        String tipoelegido = cmbFiltroTipo.getValue();
+
+        listafiltrada.setPredicate( item -> {
+            boolean coincideTipo = tipoelegido == null
+                    || "todos".equalsIgnoreCase(tipoelegido)
+                    || (item.getTipo() != null && item.getTipo().equalsIgnoreCase(tipoelegido));
+
+            boolean coincideTexto = filtroTexto.isEmpty()
+                    || (item.getCodigoTrabajo() != null && item.getCodigoTrabajo().toLowerCase().contains(filtroTexto))
+                    || (item.getTipo() != null && item.getTipo().toLowerCase().contains(filtroTexto) )
+                    || (item.getEstado() != null && item.getEstado().toLowerCase().contains(filtroTexto));
+
+                    return coincideTexto && coincideTexto;
+            
+        });
+
+        
     }
 
     private String BuscarNombreCliente (int idCliente) {
@@ -269,8 +285,11 @@ public class ImpresoraView {
     }
 
 
-
     private void llenarFormulario(TrabajoImpresion t) {
+
+
+        this.idSeleccionado =t.getId();
+        
         txtCodigoTrabajo.setText(t.getCodigoTrabajo());
         txtFechaDeEntrega.setValue(t.getFechaDeEntrega());
         txtPrecioInicial.setText(String.valueOf(t.getPrecioInicial()));
@@ -309,10 +328,6 @@ public class ImpresoraView {
         actualizarVisibilidadTipo();
         lblMensajes.setText("Trabajo seleccionado");
     }
-
-  
-
-
 
 
 }
