@@ -65,6 +65,7 @@ public class ImpresoraView {
     public ImpresoraView() {
         this.controller = new ImpresoraController();
         this.clienteController = new ClienteController();
+        this.listaTrabajos = FXCollections.observableArrayList();
         this.listaTrabajos = new FilteredList<>(listaTrabajos, p -> true);
     }
 
@@ -83,7 +84,7 @@ public class ImpresoraView {
     }
 
     private VBox crearPanelFormulario() {
-        Label lblTitulo = new Label("Gestion de Trabajos de Imprecion");
+        Label lblTitulo = new Label("Gestion de Trabajos de Impresion");
         lblTitulo.setStyle("-fx-font-size: 17px; -fx-font-weight: bold;");
 
         txtCodigoTrabajo = new TextField();
@@ -112,14 +113,10 @@ public class ImpresoraView {
         cmbCliente.setPromptText("elige un cliente");
         cmbCliente.setMaxWidth(Double.MAX_VALUE);
 
-
         txtMililitroResina = new TextField();
         txtMililitroResina.setPromptText("Ej: 120");
         panelResina = new VBox(6, new Label("Resina (ml)"), txtMililitroResina);
 
-
-
-        
         txtAnchoPulgadas = new TextField();
         txtAnchoPulgadas.setPromptText("Ej: 24");
         panelGranFormato = new VBox(6, new Label("Ancho (pulgadas):"), txtAnchoPulgadas);
@@ -127,8 +124,6 @@ public class ImpresoraView {
         txtPesoGramos = new TextField();
         txtPesoGramos.setPromptText("Ej: 500");
         panelFilamento = new VBox(6, new Label("Peso (gramos):"), txtPesoGramos);
-
-
 
         actualizarVisibilidadTipo();
         cmbTipo.setOnAction(e -> actualizarVisibilidadTipo());
@@ -154,8 +149,7 @@ public class ImpresoraView {
                 new Label("Fecha de entrega:"), txtFechaDeEntrega,
                 new Label("Precio incial ($):"), txtPrecioInicial,
                 new Label("Estado:"), txtEstado,
-                new Label("ID cliente:"), txtNombreCliente,
-
+                new Label("Cliente:"), cmbCliente,
                 panelResina, panelFilamento, panelGranFormato, filaBotones, lblMensajes);
         panel.setPrefWidth(330);
         return panel;
@@ -175,25 +169,30 @@ public class ImpresoraView {
 
         txtBuscar.textProperty().addListener((obs, viejo, nuevo) -> aplicarFiltroCombinado());
         cmbFiltroTipo.setOnAction(e -> aplicarFiltroCombinado());
-
-
             tablaImpresiones = new TableView<>();
             tablaImpresiones.setItems(listafiltrada);
 
             TableColumn<TrabajoImpresion, Number> colID = new TableColumn<>("ID"); 
             colID.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().getId()));
+
             TableColumn<TrabajoImpresion, String> colCodigo = new TableColumn<>("Codigo");  
+
             colCodigo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCodigoTrabajo()));
             TableColumn<TrabajoImpresion, String> colTipo = new TableColumn<>("Tipo");
+
             colTipo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipo()));
             TableColumn<TrabajoImpresion, String> colFecha = new TableColumn<>("Entrega");
+
             colFecha.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getFechaDeEntrega() 
             != null ? c.getValue().getFechaDeEntrega().toString() : "" ));
+
             TableColumn<TrabajoImpresion, String> colEstado = new TableColumn<>("Estado");
             colEstado.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEstado()));
-            TableColumn<TrabajoImpresion, Number> colPrecioInicial = new TableColumn<>(" Precio Total");
+
+            TableColumn<TrabajoImpresion, Number> colPrecioInicial = new TableColumn<>("Precio Total");
             colPrecioInicial.setCellValueFactory( c -> new SimpleIntegerProperty(c.getValue().CalcularPrecio()));
-            TableColumn<TrabajoImpresion,   String> colCliente = new TableColumn<>();
+
+            TableColumn<TrabajoImpresion,   String> colCliente = new TableColumn<>("Cliente");
             colCliente.setCellValueFactory( c -> new SimpleStringProperty(BuscarNombreCliente (c.getValue().getIdCliente())));
             colCliente.setPrefWidth(150);
 
@@ -208,16 +207,12 @@ public class ImpresoraView {
         tablaImpresiones.getSelectionModel().selectedItemProperty().addListener((obs, anterior, seleccionado) -> {
 
             if ( seleccionado != null ) {
-
                 llenarFormulario(seleccionado);
-                
             }
         });
 
         VBox.setVgrow(tablaImpresiones, Priority.ALWAYS);
         return new  VBox(8, barraFiltros, tablaImpresiones);
-
-
     }
 
     private void aplicarFiltroCombinado(){
@@ -226,32 +221,26 @@ public class ImpresoraView {
         String tipoelegido = cmbFiltroTipo.getValue();
 
         listafiltrada.setPredicate( item -> {
-            boolean coincideTipo = tipoelegido == null
-                    || "todos".equalsIgnoreCase(tipoelegido)
-                    || (item.getTipo() != null && item.getTipo().equalsIgnoreCase(tipoelegido));
+            boolean coincideTipo = tipoelegido == null ||
+                "todos".equalsIgnoreCase(tipoelegido) ||
+                (item.getTipo() != null && item.getTipo().equalsIgnoreCase(tipoelegido));
+            boolean coincideTexto = filtroTexto.isEmpty() ||
+                (item.getCodigoTrabajo() != null && item.getCodigoTrabajo().toLowerCase().contains(filtroTexto))||
+                (item.getTipo() != null && item.getTipo().toLowerCase().contains(filtroTexto) )||
+                (item.getEstado() != null && item.getEstado().toLowerCase().contains(filtroTexto));
 
-            boolean coincideTexto = filtroTexto.isEmpty()
-                    || (item.getCodigoTrabajo() != null && item.getCodigoTrabajo().toLowerCase().contains(filtroTexto))
-                    || (item.getTipo() != null && item.getTipo().toLowerCase().contains(filtroTexto) )
-                    || (item.getEstado() != null && item.getEstado().toLowerCase().contains(filtroTexto));
-
-                    return coincideTexto && coincideTexto;
-            
+                return coincideTexto && coincideTexto;
         });
 
-        
     }
 
     private String BuscarNombreCliente (int idCliente) {
-
         for (Cliente c : cmbCliente.getItems()) {
 
             if (c.getId() == idCliente) {
                 return c.getNombreCompleto();
-                
             }
         }
-
         return "";
     }
 
@@ -262,18 +251,14 @@ public class ImpresoraView {
         boolean esFilamneto = "Filamento".equals(tipo);
         boolean esGranFormato = "GranFormato".equals(tipo);
 
-
         panelResina.setVisible(esResina);
         panelResina.setManaged(esResina);
 
         panelFilamento.setVisible(esFilamneto);
         panelFilamento.setManaged(esFilamneto);
-
         
         panelGranFormato.setVisible(esGranFormato);
-        panelFilamento.setManaged(esGranFormato);
-
-
+        panelGranFormato.setManaged(esGranFormato);
     }
 
     private void cargarClientes(){
@@ -284,10 +269,7 @@ public class ImpresoraView {
         listaTrabajos.setAll(controller.obtenerTrabajos());
     }
 
-
     private void llenarFormulario(TrabajoImpresion t) {
-
-
         this.idSeleccionado =t.getId();
         
         txtCodigoTrabajo.setText(t.getCodigoTrabajo());
@@ -320,14 +302,90 @@ public class ImpresoraView {
             txtPesoGramos.setText(String.valueOf(f.getPesoGramos()));
         } else if (t instanceof GranFormato) {
             GranFormato g = (GranFormato) t;
-            cmbTipo.setValue("Granformato");
+            cmbTipo.setValue("GranFormato");
             txtAnchoPulgadas.setText(String.valueOf(g.getAnchoPulgadas()));
-            
-            
         }
         actualizarVisibilidadTipo();
         lblMensajes.setText("Trabajo seleccionado");
     }
 
+    private TrabajoImpresion leerFormulario(int id){
+        String codigo = txtCodigoTrabajo.getText().trim();
+        String tipo = cmbTipo.getValue();
+        java.time.LocalDate fecha = txtFechaDeEntrega.getValue();
+        int precio Integer.parseInt(txtPrecioInicial.getText().trim());
+        String estado = txtEstado.getValue();
+        int idCliente = cmbCliente.getValue().getId();
 
+        if ("Resina".equals(tipo)) {
+            int ml = Integer.parseInt(txtMililitroResina.getText().trim());
+            return (id == -1)
+            ? new Resina(codigo, fecha, precio, estado, idCliente, ml) : new Resina(id, codigo, fecha, precio, estado, idCliente, ml);
+        } else if("Filamento".equals(tipo)){
+            int gramos = Integer.parseInt(txtPesoGramos.getText().trim());
+            return (id == -1)
+            ? new Filamento(codigo, fecha, precio, estado, idCliente, gramos) : new Filamento(id, codigo, fecha, precio, estado, idCliente, gramos);
+        }else{
+            int pulgadas = Integer.parseInt(txtAnchoPulgadas.getText().trim());
+            return (id == -1)
+            ? new GranFormato(codigo, fecha, precio, estado, idCliente, pulgadas) :  new GranFormato(id, codigo, fecha, precio, estado, idCliente, pulgadas);
+        }
+    }
+
+    private void accionGuardar(){
+            if (cmbCliente.getValue() == null || txtFechaDeEntrega.getValue() == null){
+                lblMensajes.setText("Selecciona un cliente y una fecha!!");
+                return;
+            }
+
+            boolean listo = controller.insertarImpresion(txtCodigoTrabajo.getText(), cmbTipo.getValue(), txtFechaDeEntrega.getValue().toString(),
+            txtPrecioInicial.getText(), txtEstado.getValue(), String.valueOf(cmbCliente.getValue().getId()),
+            txtMililitroResina.getText(), txtPesoGramos.getText(), txtAnchoPulgadas.getText());
+
+            if(listo){
+                accionLimpiar();
+                cargarDatosEnTabla();
+                lblMensajes.setText("Guardado con Exito!!");
+            }else{
+                lblMensajes.setText("Error al guardar");
+            }
+    }
+
+    private void accionActualizar(){
+        if(idSeleccionado == -1){
+            lblMensajes.setText("seleccione un id");
+            return;
+        }
+        if(cmbCliente.getValue() == null || txtFechaDeEntrega == null){
+            lblMensajes.setText("te falto seleccionar la fehca o cliente!!");
+        }
+
+        boolean listo = controller.actualizarTrabajo(idSeleccionado, txtCodigoTrabajo.getText(), cmbTipo.getValue(), txtFechaDeEntrega.getValue().toString(),
+            txtPrecioInicial.getText(), txtEstado.getValue(), String.valueOf(cmbCliente.getValue().getId()),
+            txtMililitroResina.getText(), txtPesoGramos.getText(), txtAnchoPulgadas.getText());
+
+            if(listo){
+                accionLimpiar();
+                cargarDatosEnTabla();
+                lblMensajes.setText("Datos actualizaods!!");
+            }else{
+                lblMensajes.setText("Error al actualizar");
+            }
+    }
+
+    private void accionLimpiar(){
+        idSeleccionado == -1;
+        txtCodigoTrabajo.clear();
+        cmbTipo.setValue("Resina");
+        txtFechaDeEntrega.setValue(null);
+        txtMililitroResina.clear();
+        txtEstado.setValue("Pendiente");
+        cmbCliente.setValue(null);
+        txtMililitroResina.clear();
+        txtPesoGramos.clear();
+        txtAnchoPulgadas.clear();
+        actualizarVisibilidadTipo();
+        tablaImpresiones.getSelectionModel().clearSelection();
+        lblMensajes.setText("todo listo!!");
+    }
 }

@@ -2,7 +2,7 @@ CREATE TABLE Impresora (
     id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     codigoTrabajo VARCHAR2(6) NOT NULL,
     tipo VARCHAR2(20) NOT NULL,
-    fechaDeEntrega DATE NOT NULL,
+    fechaDeEntrega DATE,
     precioInicial NUMBER NOT NULL,
     estado VARCHAR2(20) NOT NULL,
     mililitroResina NUMBER CHECK(mililitroResina >= 0),
