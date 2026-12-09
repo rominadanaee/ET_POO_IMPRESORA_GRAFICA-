@@ -14,5 +14,4 @@ public interface  TrabajoimpresionDAO {
     boolean exiteCodigo (String codigoTrabajo);
     int contarActivosPorTipo(String tipo);
 
-    
 }
