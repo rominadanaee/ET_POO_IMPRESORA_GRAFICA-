@@ -1,3 +1,10 @@
+CREATE TABLE cliente(
+    id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nombre_completo VARCHAR2(50) NOT NULL,
+    numero_telefono NUMBER NOT NULL,
+    correo VARCHAR2(35)
+);
+
 CREATE TABLE Impresora (
     id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     codigoTrabajo VARCHAR2(6) NOT NULL,
@@ -9,13 +16,4 @@ CREATE TABLE Impresora (
     pesoGramos NUMBER CHECK(pesoGramos >= 0),
     anchoPulgadas NUMBER CHECK(anchoPulgadas >= 0),
     id_cliente NUMBER REFERENCES cliente(id)
-);
-
-CREATE TABLE cliente(
-    id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    nombre_completo VARCHAR2(50) NOT NULL,
-    numero_telefono NUMBER NOT NULL,
-    correo VARCHAR2(35)
-
-    
 );
