@@ -309,29 +309,6 @@ public class ImpresoraView {
         lblMensajes.setText("Trabajo seleccionado");
     }
 
-    private TrabajoImpresion leerFormulario(int id){
-        String codigo = txtCodigoTrabajo.getText().trim();
-        String tipo = cmbTipo.getValue();
-        java.time.LocalDate fecha = txtFechaDeEntrega.getValue();
-        int precio Integer.parseInt(txtPrecioInicial.getText().trim());
-        String estado = txtEstado.getValue();
-        int idCliente = cmbCliente.getValue().getId();
-
-        if ("Resina".equals(tipo)) {
-            int ml = Integer.parseInt(txtMililitroResina.getText().trim());
-            return (id == -1)
-            ? new Resina(codigo, fecha, precio, estado, idCliente, ml) : new Resina(id, codigo, fecha, precio, estado, idCliente, ml);
-        } else if("Filamento".equals(tipo)){
-            int gramos = Integer.parseInt(txtPesoGramos.getText().trim());
-            return (id == -1)
-            ? new Filamento(codigo, fecha, precio, estado, idCliente, gramos) : new Filamento(id, codigo, fecha, precio, estado, idCliente, gramos);
-        }else{
-            int pulgadas = Integer.parseInt(txtAnchoPulgadas.getText().trim());
-            return (id == -1)
-            ? new GranFormato(codigo, fecha, precio, estado, idCliente, pulgadas) :  new GranFormato(id, codigo, fecha, precio, estado, idCliente, pulgadas);
-        }
-    }
-
     private void accionGuardar(){
             if (cmbCliente.getValue() == null || txtFechaDeEntrega.getValue() == null){
                 lblMensajes.setText("Selecciona un cliente y una fecha!!");
@@ -373,8 +350,23 @@ public class ImpresoraView {
             }
     }
 
+    private void accionEliminar(){
+        if(idSeleccionado == -1){
+            lblMensajes.setText("Selecciona uno Primero!");
+            return;
+        }
+        boolean listo = controller.eliminarTrabajo(idSeleccionado);
+        if (listo){
+            lblMensajes.setText("Trabajo Eliminado");
+            accionLimpiar();
+            cargarDatosEnTabla();
+        }else{
+            lblMensajes.setText("no se pudo eliminar!!");
+        }
+    }
+
     private void accionLimpiar(){
-        idSeleccionado == -1;
+        idSeleccionado = -1;
         txtCodigoTrabajo.clear();
         cmbTipo.setValue("Resina");
         txtFechaDeEntrega.setValue(null);

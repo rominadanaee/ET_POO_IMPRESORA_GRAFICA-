@@ -9,7 +9,7 @@ public class App extends Application{
     public void start(Stage primaryStage){
         ImpresoraView VistaImpresora = new ImpresoraView();
         primaryStage.setTitle("--Impresiones3D!!--");
-        primaryStage.setScene(ImpresoraView.crearEscena());
+        primaryStage.setScene(VistaImpresora.crearEscena());
         primaryStage.show();
     };
 
