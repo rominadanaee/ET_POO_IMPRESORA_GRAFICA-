@@ -19,13 +19,16 @@ public class GranFormato extends TrabajoImpresion{
     @Override 
     public String getTipo(){
         return "Granformato";
-    };
+    }
 
+    
+    @Override
     public int CalcularPrecio(){
         return getPrecioInicial() + (anchoPulgadas * 100);
 
-    };
+    }
 
+    @Override
     public String Detalle(){
         return "Código: " + getCodigoTrabajo()
              + " | Tipo: " + getTipo()
@@ -33,7 +36,6 @@ public class GranFormato extends TrabajoImpresion{
              + " | Precio: $" + CalcularPrecio()
              + " | Estado: " + getEstado();
     }
-
 
 
     public int getAnchoPulgadas() {

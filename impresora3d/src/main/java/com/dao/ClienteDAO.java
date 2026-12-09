@@ -2,6 +2,7 @@ package com.dao;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.sql.Connection;
 
@@ -11,7 +12,7 @@ import com.model.Cliente;
 public class ClienteDAO {
 
     public boolean Insertar(Cliente cliente){
-        String sql = "INSERT INTO cliente (nombre, Contacto, correo) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO cliente (nombre_completo, numero_telefono, correo) VALUES (?, ?, ?)";
 
         try(Connection conn = conexionDB.conexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
            
@@ -22,7 +23,7 @@ public class ClienteDAO {
 
             return ps.executeUpdate() > 0;
 
-        } catch (Exception e) {
+        } catch (SQLException e) {
             System.out.println("error al insertar al cliente");
             return false;
         }
@@ -31,7 +32,7 @@ public class ClienteDAO {
     public ArrayList <Cliente> ObtenerTodos(){
         ArrayList<Cliente> lista = new ArrayList<>();
 
-        String sql = "SELECT id, nombre, Contacto, correo FROM cliente ORDER BY id DESC";
+        String sql = "SELECT id, nombre_completo, numero_telefono, correo FROM cliente ORDER BY id DESC";
 
         try(Connection conn = conexionDB.conexion(); PreparedStatement ps = conn.prepareStatement(sql); 
         ResultSet rs = ps.executeQuery()) {
@@ -39,15 +40,15 @@ public class ClienteDAO {
             while ( rs.next()) {
 
                 int id = rs.getInt("id");
-                String nombre = rs.getString("nombre");
-                String Contacto = rs.getString("Contacto");
+                String nombre = rs.getString("nombre_completo");
+                String Contacto = rs.getString("numero_telefono");
                 String correo = rs.getString("correo");
 
                 lista.add(new Cliente(id,nombre, Contacto, correo));
                 
             }
             
-        } catch (Exception e) {
+        } catch (SQLException e) {
             System.out.println("Error al obtener clientes:"+ e.getMessage());
         }
 
@@ -56,7 +57,7 @@ public class ClienteDAO {
         }
 
         public boolean actualizar(Cliente cliente){
-            String sql = "UPDATE cliente SET nombre = ?, Contacto = ?, correo = ? WHERE id = ?";
+            String sql = "UPDATE cliente SET nombre_completo = ?, numero_telefono = ?, correo = ? WHERE id = ?";
             
             try(Connection conn = conexionDB.conexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, cliente.getNombreCompleto());
@@ -68,7 +69,7 @@ public class ClienteDAO {
 
 
                 
-            } catch (Exception e) {
+            } catch (SQLException e) {
                 System.out.println("error al actualizar los datos:" + e.getMessage());
                 return false;
             }
@@ -83,7 +84,7 @@ public class ClienteDAO {
                 ps.setInt(1, id);
                 return ps.executeUpdate() > 0;
                 
-            } catch (Exception e) {
+            } catch (SQLException e) {
                 System.out.println("error al eliminar cliente:" + e.getMessage());
                 return false;
                 

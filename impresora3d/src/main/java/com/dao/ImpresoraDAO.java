@@ -5,6 +5,7 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.util.ArrayList;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.LocalDate;
 
 import com.database.conexionDB;
@@ -17,7 +18,7 @@ public class ImpresoraDAO {
 
     public boolean insertar(TrabajoImpresion trabajo) {
 
-        String sql = "INSERT INTO impresora (codioTrabajo, tipo, fechaDeEntrega, "
+        String sql = "INSERT INTO impresora (codigoTrabajo, tipo, fechaDeEntrega, "
                 + "precioInicial, estado, mililitroResina, pesoGramos, anchoPulgadas, id_cliente) "
                 + "VALUES (?,?,?,?,?,?,?,?,?)";
 
@@ -62,21 +63,17 @@ public class ImpresoraDAO {
                 ps.setInt(9, trabajo.getIdCliente());
                 return ps.executeUpdate() > 0;
                 
-                } catch (Exception e) {
+                } catch (SQLException e) {
                     System.out.println("error al insertar los datos:" + e.getMessage());
                     return false;
                     
                 }
-
-        
-
-
-    }
+   }
 
     public ArrayList<TrabajoImpresion> Obtenertodos(){
         ArrayList<TrabajoImpresion> lista = new ArrayList<>();
 
-        String sql = "SELECT id, codioTrabajo, tipo, fechaDeEntrega, precioInicial, estado, "
+        String sql = "SELECT id, codigoTrabajo, tipo, fechaDeEntrega, precioInicial, estado, "
         + "mililitroResina, pesoGramos, anchoPulgadas, id_cliente "
         + "FROM impresora ORDER BY id DESC";
 
@@ -86,7 +83,7 @@ public class ImpresoraDAO {
             while (rs.next()) {
 
                 int id = rs.getInt("id");
-                String codigo = rs.getString("codioTrabajo");
+                String codigo = rs.getString("codigoTrabajo");
                 String tipo = rs.getString("tipo");
                 Date sqlFecha = rs.getDate("fechaDeEntrega");
                 LocalDate fecha = sqlFecha != null ? sqlFecha.toLocalDate() : null;
@@ -99,7 +96,7 @@ public class ImpresoraDAO {
                     lista.add(new Resina(id,codigo, fecha, precioInicial, Estado, idCliente, ml));
                     
                 } else if ("Filamento".equalsIgnoreCase(tipo)) {
-                    int gramos = rs.getInt("pesogramos");
+                    int gramos = rs.getInt("pesoGramos");
                     lista.add(new Filamento(id,codigo, fecha, precioInicial, Estado, idCliente, gramos));
 
                 
@@ -107,12 +104,12 @@ public class ImpresoraDAO {
                     
                 }else if ("Granformato".equalsIgnoreCase(tipo)|| "Gran formato".equalsIgnoreCase(tipo)) {
                     int pulgadas = rs.getInt("anchoPulgadas");
-                    lista.add(new GranFormato(codigo, fecha, precioInicial, Estado, idCliente, pulgadas));
+                    lista.add(new GranFormato(id,codigo, fecha, precioInicial, Estado, idCliente, pulgadas));
                     
                 }
              
             }
-        } catch (Exception e) {
+        } catch (SQLException e) {
             System.out.println("erroral seleccionar los datos:" + e.getMessage());
         } 
 
@@ -123,7 +120,7 @@ public class ImpresoraDAO {
 
     public boolean actualizar(TrabajoImpresion trabajo){
 
-        String sql = "UPDATE impresora SET codioTrabajo = ?, tipo = ?, fechaDeEntrega = ?, "
+        String sql = "UPDATE impresora SET codigoTrabajo = ?, tipo = ?, fechaDeEntrega = ?, "
                 + "precioInicial = ?, estado = ?, mililitroResina = ?, pesoGramos = ?, "
                 + "anchoPulgadas = ?, id_cliente = ? WHERE id = ?";
 
@@ -162,7 +159,7 @@ public class ImpresoraDAO {
             return ps.executeUpdate() > 0;
 
                     
-                } catch (Exception e) {
+                } catch (SQLException e) {
                     System.out.println("error al actualizar el trabajo:" + e.getMessage());
                     return  false;
                 }
@@ -178,7 +175,7 @@ public class ImpresoraDAO {
                 
                 
                 
-                } catch (Exception e) {
+                } catch (SQLException e) {
             System.out.println("error al eliminar:" + e.getMessage());
             return false;
 

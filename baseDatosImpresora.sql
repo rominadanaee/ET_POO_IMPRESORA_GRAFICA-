@@ -14,8 +14,8 @@ CREATE TABLE Impresora (
 CREATE TABLE cliente(
     id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nombre_completo VARCHAR2(50) NOT NULL,
-    numero_telefono NUMBER NOT NULL,
+    numero_telefono VARCHAR2(20) NOT NULL,
     correo VARCHAR2(35)
 
-    
 );
+

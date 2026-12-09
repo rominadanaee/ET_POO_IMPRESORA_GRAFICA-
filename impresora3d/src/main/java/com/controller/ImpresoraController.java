@@ -45,7 +45,8 @@ public class ImpresoraController {
                 try {
                     if (codigoTrabajo == null || codigoTrabajo.isBlank()
                             || tipo == null || fechaDeEntrega == null || fechaDeEntrega.isBlank()
-                            || estado == null || estado.isBlank()) {
+                            || estado == null || estado.isBlank()
+                            || precioInicialTxt == null || id_cliente == null){
                         return null;
                     }
                     LocalDate fecha = LocalDate.parse(fechaDeEntrega.trim());
@@ -57,18 +58,32 @@ public class ImpresoraController {
 
                     TrabajoImpresion trabajo;
                     if ("resina".equalsIgnoreCase(tipo)) {
+                        if (mililitroResinaTxt == null) {
+                            return  null;
+                            
+                        }
                         int ml = Integer.parseInt(mililitroResinaTxt.trim());
                         if (ml <= 0) {
                             return null;
                         }
                         trabajo = new Resina(codigoTrabajo.trim(), fecha, precio, estado.trim(), idCliente, ml);
                     } else if ("Filamento".equalsIgnoreCase(tipo)) {
+                        if (pesoGramosTxt == null) {
+                            return null;
+                            
+                        }
                         int gramos = Integer.parseInt(pesoGramosTxt.trim());
                         if (gramos <= 0) {
                             return null;
                         }
+                        
                         trabajo = new Filamento(codigoTrabajo.trim(), fecha, precio, estado.trim(), idCliente, gramos);
+                    
                     }else if ("GranFormato".equalsIgnoreCase(tipo)) {
+                        if (anchoPulgadasTxt == null) {
+                            return null;
+                            
+                        }
                         int pulgadas = Integer.parseInt(anchoPulgadasTxt.trim());
                         if (pulgadas <= 0) {
                             return null;
