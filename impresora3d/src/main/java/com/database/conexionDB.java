@@ -13,6 +13,14 @@ public class conexionDB {
     public static Connection conexion() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASS);
     }
+
+    public static void main(String[] args) {
+        try (Connection c = conexion()){
+            System.out.println("Conexion exitosa");
+        }catch(SQLException e){
+            System.out.println("error con la conexion" + e.getMessage());
+        }
+    }
 }
 
 

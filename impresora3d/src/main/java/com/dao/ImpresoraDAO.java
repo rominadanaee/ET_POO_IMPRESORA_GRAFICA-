@@ -17,7 +17,7 @@ public class ImpresoraDAO {
 
     public boolean insertar(TrabajoImpresion trabajo) {
 
-        String sql = "INSERT INTO impresora (codioTrabajo, tipo, fechaDeEntrega, "
+        String sql = "INSERT INTO impresora (codigoTrabajo, tipo, fechaDeEntrega, "
                 + "precioInicial, estado, mililitroResina, pesoGramos, anchoPulgadas, id_cliente) "
                 + "VALUES (?,?,?,?,?,?,?,?,?)";
 
@@ -68,15 +68,12 @@ public class ImpresoraDAO {
                     
                 }
 
-        
-
-
     }
 
     public ArrayList<TrabajoImpresion> Obtenertodos(){
         ArrayList<TrabajoImpresion> lista = new ArrayList<>();
 
-        String sql = "SELECT id, codioTrabajo, tipo, fechaDeEntrega, precioInicial, estado, "
+        String sql = "SELECT id, codigoTrabajo, tipo, fechaDeEntrega, precioInicial, estado, "
         + "mililitroResina, pesoGramos, anchoPulgadas, id_cliente "
         + "FROM impresora ORDER BY id DESC";
 
@@ -86,7 +83,7 @@ public class ImpresoraDAO {
             while (rs.next()) {
 
                 int id = rs.getInt("id");
-                String codigo = rs.getString("codioTrabajo");
+                String codigo = rs.getString("codigoTrabajo");
                 String tipo = rs.getString("tipo");
                 Date sqlFecha = rs.getDate("fechaDeEntrega");
                 LocalDate fecha = sqlFecha != null ? sqlFecha.toLocalDate() : null;
@@ -96,18 +93,18 @@ public class ImpresoraDAO {
 
                 if ("Resina".equalsIgnoreCase(tipo)) {
                     int ml = rs.getInt("mililitroResina");
-                    lista.add(new Resina(id,codigo, fecha, precioInicial, Estado, idCliente, ml));
+                    lista.add(new Resina(id, codigo, fecha, precioInicial, Estado, idCliente, ml));
                     
                 } else if ("Filamento".equalsIgnoreCase(tipo)) {
                     int gramos = rs.getInt("pesogramos");
-                    lista.add(new Filamento(id,codigo, fecha, precioInicial, Estado, idCliente, gramos));
+                    lista.add(new Filamento(id, codigo, fecha, precioInicial, Estado, idCliente, gramos));
 
                 
                     
                     
                 }else if ("Granformato".equalsIgnoreCase(tipo)|| "Gran formato".equalsIgnoreCase(tipo)) {
                     int pulgadas = rs.getInt("anchoPulgadas");
-                    lista.add(new GranFormato(codigo, fecha, precioInicial, Estado, idCliente, pulgadas));
+                    lista.add(new GranFormato(id, codigo, fecha, precioInicial, Estado, idCliente, pulgadas));
                     
                 }
              
@@ -123,7 +120,7 @@ public class ImpresoraDAO {
 
     public boolean actualizar(TrabajoImpresion trabajo){
 
-        String sql = "UPDATE impresora SET codioTrabajo = ?, tipo = ?, fechaDeEntrega = ?, "
+        String sql = "UPDATE impresora SET codigoTrabajo = ?, tipo = ?, fechaDeEntrega = ?, "
                 + "precioInicial = ?, estado = ?, mililitroResina = ?, pesoGramos = ?, "
                 + "anchoPulgadas = ?, id_cliente = ? WHERE id = ?";
 

@@ -11,7 +11,7 @@ import com.model.Cliente;
 public class ClienteDAO {
 
     public boolean Insertar(Cliente cliente){
-        String sql = "INSERT INTO cliente (nombre, Contacto, correo) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO cliente (nombre, contacto, correo) VALUES (?, ?, ?)";
 
         try(Connection conn = conexionDB.conexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
            
@@ -23,7 +23,7 @@ public class ClienteDAO {
             return ps.executeUpdate() > 0;
 
         } catch (Exception e) {
-            System.out.println("error al insertar al cliente");
+            System.out.println("error al insertar al cliente" +  e.getMessage());
             return false;
         }
     }
@@ -31,7 +31,7 @@ public class ClienteDAO {
     public ArrayList <Cliente> ObtenerTodos(){
         ArrayList<Cliente> lista = new ArrayList<>();
 
-        String sql = "SELECT id, nombre, Contacto, correo FROM cliente ORDER BY id DESC";
+        String sql = "SELECT id, nombre, contacto, correo FROM cliente ORDER BY id DESC";
 
         try(Connection conn = conexionDB.conexion(); PreparedStatement ps = conn.prepareStatement(sql); 
         ResultSet rs = ps.executeQuery()) {
@@ -40,7 +40,7 @@ public class ClienteDAO {
 
                 int id = rs.getInt("id");
                 String nombre = rs.getString("nombre");
-                String Contacto = rs.getString("Contacto");
+                String Contacto = rs.getString("contacto");
                 String correo = rs.getString("correo");
 
                 lista.add(new Cliente(id,nombre, Contacto, correo));
@@ -56,7 +56,7 @@ public class ClienteDAO {
         }
 
         public boolean actualizar(Cliente cliente){
-            String sql = "UPDATE cliente SET nombre = ?, Contacto = ?, correo = ? WHERE id = ?";
+            String sql = "UPDATE cliente SET nombre = ?, contacto = ?, correo = ? WHERE id = ?";
             
             try(Connection conn = conexionDB.conexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, cliente.getNombreCompleto());
@@ -65,8 +65,6 @@ public class ClienteDAO {
                 ps.setInt(4, cliente.getId());
 
                 return  ps.executeUpdate() > 0;
-
-
                 
             } catch (Exception e) {
                 System.out.println("error al actualizar los datos:" + e.getMessage());
@@ -89,7 +87,4 @@ public class ClienteDAO {
                 
             }
         }
-
-
-    
 }

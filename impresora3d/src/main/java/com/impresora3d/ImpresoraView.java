@@ -66,7 +66,7 @@ public class ImpresoraView {
         this.controller = new ImpresoraController();
         this.clienteController = new ClienteController();
         this.listaTrabajos = FXCollections.observableArrayList();
-        this.listaTrabajos = new FilteredList<>(listaTrabajos, p -> true);
+        this.listafiltrada = new FilteredList<>(listaTrabajos, p -> true);
     }
 
     public Scene crearEscena() {
@@ -229,7 +229,7 @@ public class ImpresoraView {
                 (item.getTipo() != null && item.getTipo().toLowerCase().contains(filtroTexto) )||
                 (item.getEstado() != null && item.getEstado().toLowerCase().contains(filtroTexto));
 
-                return coincideTexto && coincideTexto;
+                return coincideTipo && coincideTexto;
         });
 
     }
@@ -317,7 +317,7 @@ public class ImpresoraView {
 
             boolean listo = controller.insertarImpresion(txtCodigoTrabajo.getText(), cmbTipo.getValue(), txtFechaDeEntrega.getValue().toString(),
             txtPrecioInicial.getText(), txtEstado.getValue(), String.valueOf(cmbCliente.getValue().getId()),
-            txtMililitroResina.getText(), txtPesoGramos.getText(), txtAnchoPulgadas.getText());
+            txtMililitroResina.getText(), txtAnchoPulgadas.getText(), txtPesoGramos.getText());
 
             if(listo){
                 accionLimpiar();
@@ -335,11 +335,12 @@ public class ImpresoraView {
         }
         if(cmbCliente.getValue() == null || txtFechaDeEntrega == null){
             lblMensajes.setText("te falto seleccionar la fehca o cliente!!");
+            return;
         }
 
         boolean listo = controller.actualizarTrabajo(idSeleccionado, txtCodigoTrabajo.getText(), cmbTipo.getValue(), txtFechaDeEntrega.getValue().toString(),
             txtPrecioInicial.getText(), txtEstado.getValue(), String.valueOf(cmbCliente.getValue().getId()),
-            txtMililitroResina.getText(), txtPesoGramos.getText(), txtAnchoPulgadas.getText());
+            txtMililitroResina.getText(), txtAnchoPulgadas.getText(), txtPesoGramos.getText());
 
             if(listo){
                 accionLimpiar();
@@ -374,8 +375,8 @@ public class ImpresoraView {
         txtEstado.setValue("Pendiente");
         cmbCliente.setValue(null);
         txtMililitroResina.clear();
-        txtPesoGramos.clear();
         txtAnchoPulgadas.clear();
+        txtPesoGramos.clear();
         actualizarVisibilidadTipo();
         tablaImpresiones.getSelectionModel().clearSelection();
         lblMensajes.setText("todo listo!!");

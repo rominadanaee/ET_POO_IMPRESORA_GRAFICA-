@@ -1,17 +1,20 @@
+drop table Impresora;
+drop table cliente;
+
 CREATE TABLE cliente(
     id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    nombre_completo VARCHAR2(50) NOT NULL,
-    numero_telefono NUMBER NOT NULL,
+    nombre VARCHAR2(50) NOT NULL,
+    contacto VARCHAR2(20) NOT NULL,
     correo VARCHAR2(35)
 );
 
 CREATE TABLE Impresora (
     id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    codigoTrabajo VARCHAR2(6) NOT NULL,
+    codigoTrabajo VARCHAR2(6) NOT NULL UNIQUE,
     tipo VARCHAR2(20) NOT NULL,
     fechaDeEntrega DATE,
-    precioInicial NUMBER NOT NULL,
-    estado VARCHAR2(20) NOT NULL,
+    precioInicial NUMBER NOT NULL CHECK(precioInicial >= 0),
+    estado VARCHAR2(20) NOT NULL CHECK(estado IN('Pendiente', 'En proceso', 'Entregado')),
     mililitroResina NUMBER CHECK(mililitroResina >= 0),
     pesoGramos NUMBER CHECK(pesoGramos >= 0),
     anchoPulgadas NUMBER CHECK(anchoPulgadas >= 0),
