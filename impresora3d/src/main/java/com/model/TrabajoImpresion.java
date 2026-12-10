@@ -2,7 +2,7 @@ package com.model;
 
 import java.time.LocalDate;
 
-public abstract class TrabajoImpresion {
+public abstract class TrabajoImpresion implements CotizableTrabajo{
     private int id;
     private String codigoTrabajo;
     private LocalDate fechaDeEntrega;
@@ -19,6 +19,10 @@ public abstract class TrabajoImpresion {
         this.idCliente = idCliente;
     }
 
+    public TrabajoImpresion(){
+        
+    }
+
     public TrabajoImpresion(String codigoTrabajo, LocalDate fechaDeEntrga, int precioInicial, String estado, int idCliente){
         this.codigoTrabajo = codigoTrabajo;
         this.fechaDeEntrega = fechaDeEntrga;
@@ -28,7 +32,9 @@ public abstract class TrabajoImpresion {
     }
 
     public abstract String getTipo();
+    @Override
     public abstract int CalcularPrecio();
+    @Override
     public abstract String Detalle();
 
     public int getId() {
