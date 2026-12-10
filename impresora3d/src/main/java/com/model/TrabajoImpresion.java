@@ -2,7 +2,7 @@ package com.model;
 
 import java.time.LocalDate;
 
-public abstract class TrabajoImpresion implements CotizableTrabajo{
+public abstract class TrabajoImpresion implements CotizableTrabajo,TrabajoIdentificable{
     private int id;
     private String codigoTrabajo;
     private LocalDate fechaDeEntrega;

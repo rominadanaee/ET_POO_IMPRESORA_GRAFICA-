@@ -8,8 +8,9 @@ import java.sql.Connection;
 import com.database.conexionDB;
 import com.model.Cliente;
 
-public class ClienteDAO {
+public class ClienteDAO implements IClienteDAO {
 
+    @Override
     public boolean Insertar(Cliente cliente){
         String sql = "INSERT INTO cliente (nombre, contacto, correo) VALUES (?, ?, ?)";
 
@@ -28,6 +29,7 @@ public class ClienteDAO {
         }
     }
 
+    @Override
     public ArrayList <Cliente> ObtenerTodos(){
         ArrayList<Cliente> lista = new ArrayList<>();
 
@@ -55,6 +57,7 @@ public class ClienteDAO {
 
         }
 
+        @Override
         public boolean actualizar(Cliente cliente){
             String sql = "UPDATE cliente SET nombre = ?, contacto = ?, correo = ? WHERE id = ?";
             
@@ -74,6 +77,7 @@ public class ClienteDAO {
 
         }
 
+        @Override
         public boolean eliminar(int id){
             String sql = "DELETE FROM cliente WHERE id = ?";
             try(Connection conn = conexionDB.conexion(); PreparedStatement ps = conn.prepareStatement(sql)) {

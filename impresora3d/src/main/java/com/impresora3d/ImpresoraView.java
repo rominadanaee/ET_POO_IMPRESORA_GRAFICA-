@@ -25,6 +25,8 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
 
 
 public class ImpresoraView {
@@ -112,6 +114,12 @@ public class ImpresoraView {
         cmbCliente = new ComboBox<>();
         cmbCliente.setPromptText("elige un cliente");
         cmbCliente.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(cmbCliente, Priority.ALWAYS);
+
+        Button btnNuevoCliente = new Button("+");
+        btnNuevoCliente.setOnAction(e -> abrirVentanaClientes());
+
+        HBox filaCliente = new HBox(8, cmbCliente, btnNuevoCliente);
 
         txtMililitroResina = new TextField();
         txtMililitroResina.setPromptText("Ej: 120");
@@ -149,7 +157,7 @@ public class ImpresoraView {
                 new Label("Fecha de entrega:"), txtFechaDeEntrega,
                 new Label("Precio incial ($):"), txtPrecioInicial,
                 new Label("Estado:"), txtEstado,
-                new Label("Cliente:"), cmbCliente,
+                new Label("Cliente:"), filaCliente,
                 panelResina, panelFilamento, panelGranFormato, filaBotones, lblMensajes);
         panel.setPrefWidth(330);
         return panel;
@@ -312,6 +320,12 @@ public class ImpresoraView {
     private void accionGuardar(){
             if (cmbCliente.getValue() == null || txtFechaDeEntrega.getValue() == null){
                 lblMensajes.setText("Selecciona un cliente y una fecha!!");
+                mostrarAlerta("Dato faltante", "Debe seleccionar una fecha de entrega.");
+                return;
+            }
+
+            if (cmbCliente.getValue() == null) {
+                mostrarAlerta("Dato faltante", "Debe seleccionar un cliente o crear uno con el botón +.");
                 return;
             }
 
@@ -325,16 +339,19 @@ public class ImpresoraView {
                 lblMensajes.setText("Guardado con Exito!!");
             }else{
                 lblMensajes.setText("Error al guardar");
+                mostrarAlerta("No se pudo guardar", controller.getUltimoMensaje());
             }
     }
 
     private void accionActualizar(){
         if(idSeleccionado == -1){
             lblMensajes.setText("seleccione un id");
+            mostrarAlerta("Selección requerida", "Seleccione un trabajo de la tabla para actualizar.");
             return;
         }
         if(cmbCliente.getValue() == null || txtFechaDeEntrega == null){
             lblMensajes.setText("te falto seleccionar la fehca o cliente!!");
+
             return;
         }
 
@@ -380,5 +397,26 @@ public class ImpresoraView {
         actualizarVisibilidadTipo();
         tablaImpresiones.getSelectionModel().clearSelection();
         lblMensajes.setText("todo listo!!");
+    }
+    private void abrirVentanaClientes() {
+    ClienteModalView modal = new ClienteModalView(cmbCliente.getItems());
+    Cliente seleccionado = modal.mostrarYesperar();
+
+    if (seleccionado != null) {
+        if (!cmbCliente.getItems().contains(seleccionado)) {
+            cmbCliente.getItems().add(seleccionado);
+        }
+        cmbCliente.getSelectionModel().select(seleccionado);
+        lblMensajes.setText("Cliente seleccionado: " + seleccionado.getNombreCompleto());
+    }
+
+}
+
+private void mostrarAlerta(String titulo, String mensaje) {
+        Alert alert = new Alert(AlertType.WARNING);
+        alert.setTitle(titulo);
+        alert.setHeaderText(null);
+        alert.setContentText(mensaje);
+        alert.showAndWait();
     }
 }
