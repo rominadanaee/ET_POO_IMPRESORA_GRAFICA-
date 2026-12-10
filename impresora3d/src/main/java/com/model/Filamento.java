@@ -22,6 +22,7 @@ public class Filamento extends TrabajoImpresion{
         return "Filamento";
     };
 
+    @Override
     public int CalcularPrecio(){
 
         return getPrecioInicial() + (pesoGramos * 50);
@@ -29,6 +30,7 @@ public class Filamento extends TrabajoImpresion{
     };
 
    
+    @Override
     public String Detalle() {
     return "Código: " + getCodigoTrabajo()
          + " | Tipo: " + getTipo()

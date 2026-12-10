@@ -15,16 +15,19 @@ public class Resina extends TrabajoImpresion{
         this.mililitroResina = mililitroResina;
     };
 
+    @Override
     public String getTipo(){
         return "Resina";
     };
     
+    @Override
     public int CalcularPrecio(){
         return getPrecioInicial() + (mililitroResina * 80);
 
         
     };
 
+    @Override
     public String Detalle(){
         return "Código: " + getCodigoTrabajo()
              + " | Tipo: " + getTipo()
