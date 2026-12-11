@@ -74,7 +74,8 @@ public abstract class TrabajoImpresion implements CotizableTrabajo,TrabajoIdenti
     }
 
     public void setEstado(String estado) {
-    if (estado == null || (!estado.equals("pendiente") && !estado.equals("en proceso") && !estado.equals("entregado"))) {
+        System.out.println("estado recibido: [" + estado + "]");
+    if (estado == null || !(estado.equalsIgnoreCase("pendiente") || estado.equalsIgnoreCase("en proceso") || estado.equalsIgnoreCase("entregado"))) {
         throw new IllegalArgumentException("estado no valido");
     }
     this.estado =estado;
