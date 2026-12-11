@@ -15,7 +15,7 @@ public class Cliente {
         this.trabajos = new ArrayList<>();
     }
 
-    public Cliente(String nombreCompleto, String numero, String Correo){
+    public Cliente(String nombreCompleto, String numero, String correo){
 
         setNombreCompleto(nombreCompleto);
         setNumero(numero);
@@ -24,7 +24,7 @@ public class Cliente {
 
     }
 
-    public Cliente(int id, String nombreCompleto, String numero,String Correo){
+    public Cliente(int id, String nombreCompleto, String numero,String correo){
         setId(id);
         setNombreCompleto(nombreCompleto);
         setNumero(numero);
