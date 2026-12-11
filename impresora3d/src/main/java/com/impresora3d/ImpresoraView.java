@@ -1,5 +1,6 @@
 package com.impresora3d;
 
+
 import com.controller.ClienteController;
 import com.controller.ImpresoraController;
 import com.model.Cliente;
@@ -46,9 +47,7 @@ public class ImpresoraView {
     private ComboBox<String> cmbFiltroTipo;
     private FilteredList<TrabajoImpresion> listafiltrada;
 
-    private TextField txtNombreCliente;
-    private TextField txtTelefono;
-    private TextField txtCorreo;
+    
     private ComboBox<Cliente> cmbCliente;
 
     private VBox panelResina;
@@ -107,10 +106,7 @@ public class ImpresoraView {
         txtEstado.getItems().addAll("Pendiente", "En proceso", "Entregado");
         txtEstado.setValue("Pendiente");
 
-        txtNombreCliente = new TextField();
-        txtTelefono = new TextField();
-        txtCorreo = new TextField();
-
+       
         cmbCliente = new ComboBox<>();
         cmbCliente.setPromptText("elige un cliente");
         cmbCliente.setMaxWidth(Double.MAX_VALUE);
@@ -318,16 +314,23 @@ public class ImpresoraView {
     }
 
     private void accionGuardar(){
-            if (cmbCliente.getValue() == null || txtFechaDeEntrega.getValue() == null){
-                lblMensajes.setText("Selecciona un cliente y una fecha!!");
-                mostrarAlerta("Dato faltante", "Debe seleccionar una fecha de entrega.");
+
+
+
+            if (txtFechaDeEntrega.getValue() == null) {
+                lblMensajes.setText("Selecciona una fecha de entrega");
+                mostrarAlerta("Dato Faltante", "Debe seleccionar una fecha de entrega");
                 return;
+                
             }
 
             if (cmbCliente.getValue() == null) {
-                mostrarAlerta("Dato faltante", "Debe seleccionar un cliente o crear uno con el botón +.");
+                lblMensajes.setText("Selecciona un cliente ");
+                mostrarAlerta("dato faltante ", "debe seleccionar una fecha de entrega");
                 return;
             }
+
+
 
             boolean listo = controller.insertarImpresion(txtCodigoTrabajo.getText(), cmbTipo.getValue(), txtFechaDeEntrega.getValue().toString(),
             txtPrecioInicial.getText(), txtEstado.getValue(), String.valueOf(cmbCliente.getValue().getId()),
@@ -338,7 +341,7 @@ public class ImpresoraView {
                 cargarDatosEnTabla();
                 lblMensajes.setText("Guardado con Exito!!");
             }else{
-                lblMensajes.setText("Error al guardar");
+                lblMensajes.setText(controller.getUltimoMensaje());
                 mostrarAlerta("No se pudo guardar", controller.getUltimoMensaje());
             }
     }
@@ -394,6 +397,7 @@ public class ImpresoraView {
         idSeleccionado = -1;
         txtCodigoTrabajo.clear();
         cmbTipo.setValue("Resina");
+        txtPrecioInicial.clear();
         txtFechaDeEntrega.setValue(null);
         txtMililitroResina.clear();
         txtEstado.setValue("Pendiente");
@@ -408,6 +412,21 @@ public class ImpresoraView {
     private void abrirVentanaClientes() {
     ClienteModalView modal = new ClienteModalView(cmbCliente.getItems());
     Cliente seleccionado = modal.mostrarYesperar();
+
+
+
+    cargarClientes();
+    if (seleccionado != null) {
+        for(Cliente c: cmbCliente.getItems()){
+            if (c.getId() == seleccionado.getId()) {
+                cmbCliente.getSelectionModel().select(c);
+            }
+        }
+
+        lblMensajes.setText("Cliente seleccionado" + seleccionado.getNombreCompleto());
+    
+        
+    }
 
     if (seleccionado != null) {
         if (!cmbCliente.getItems().contains(seleccionado)) {
