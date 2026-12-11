@@ -25,7 +25,9 @@ public class ClienteModalView {
     private final Stage stage;
     private Cliente clienteSeleccionado;
 
-    private TextField txtId;
+    private TextField txtId; 
+
+    
     private TextField txtNombre;
     private TextField txtCorreo;
     private TextField txtTelefono;

@@ -7,13 +7,14 @@ public class GranFormato extends TrabajoImpresion{
 
     public GranFormato(int id, String codigoTrabajo, LocalDate fechaDeEntrga, int precioInicial, String estado, int idCliente, int anchoPulgadas){
         super(id, codigoTrabajo, fechaDeEntrga, precioInicial, estado, idCliente);
-        this.anchoPulgadas = anchoPulgadas;
+        setAnchoPulgadas(anchoPulgadas);
     }
 
     public GranFormato(String codigoTrabajo, LocalDate fechaDeEntrga, int precioInicial, String estado, int idCliente, int anchoPulgadas){
         super(codigoTrabajo, fechaDeEntrga, precioInicial, estado, idCliente);
-        this.anchoPulgadas = anchoPulgadas;
+        setAnchoPulgadas(anchoPulgadas);
     }
+    
     
     
     @Override 
@@ -22,17 +23,17 @@ public class GranFormato extends TrabajoImpresion{
     };
 
     @Override
-    public int CalcularPrecio(){
+    public int calcularPrecio(){
         return getPrecioInicial() + (anchoPulgadas * 100);
 
     };
 
     @Override
-    public String Detalle(){
+    public String detalle(){
         return "Código: " + getCodigoTrabajo()
              + " | Tipo: " + getTipo()
              + " | Ancho: " + anchoPulgadas + " pulgadas"
-             + " | Precio: $" + CalcularPrecio()
+             + " | Precio: $" + calcularPrecio()
              + " | Estado: " + getEstado();
     }
 
@@ -43,7 +44,11 @@ public class GranFormato extends TrabajoImpresion{
     }
 
     public void setAnchoPulgadas(int anchoPulgadas) {
+        if ( anchoPulgadas <= 0) {
+            throw new IllegalArgumentException("el ancho debe ser mayor a 0");
+        }
         this.anchoPulgadas = anchoPulgadas;
+    
     }
 
 }

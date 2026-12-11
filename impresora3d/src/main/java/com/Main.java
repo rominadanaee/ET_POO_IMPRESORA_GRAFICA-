@@ -1,4 +1,6 @@
-package com.impresora3d;
+package com;
+
+import com.impresora3d.ImpresoraView;
 
 import javafx.application.Application;
 import javafx.stage.Stage;

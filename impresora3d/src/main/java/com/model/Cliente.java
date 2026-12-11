@@ -15,26 +15,33 @@ public class Cliente {
         this.trabajos = new ArrayList<>();
     }
 
-    public Cliente(String nombreCompleto, String numero, String correo) {
-        this.nombreCompleto = nombreCompleto;
-        this.numero = numero;
-        this.correo = correo;
+    public Cliente(String nombreCompleto, String numero, String Correo){
+
+        setNombreCompleto(nombreCompleto);
+        setNumero(numero);
+        setCorreo(correo);
+        this.trabajos = new ArrayList<>();
+
+    }
+
+    public Cliente(int id, String nombreCompleto, String numero,String Correo){
+        setId(id);
+        setNombreCompleto(nombreCompleto);
+        setNumero(numero);
+        setCorreo(correo);
         this.trabajos = new ArrayList<>();
     }
 
-    public Cliente(int id, String nombreCompleto, String numero, String correo) {
-        this.id = id;
-        this.nombreCompleto = nombreCompleto;
-        this.numero = numero;
-        this.correo = correo;
-        this.trabajos = new ArrayList<>();
-    }
-
+    
     public int getId() {
         return id;
     }
 
     public void setId(int id) {
+        
+        if (id > 0) {
+            throw  new IllegalArgumentException("El id del cliente debe ser mayor a 0");
+        }
         this.id = id;
     }
 
@@ -43,6 +50,9 @@ public class Cliente {
     }
 
     public void setNombreCompleto(String nombreCompleto) {
+        if (nombreCompleto  == null || nombreCompleto.isBlank()) {
+            throw new IllegalArgumentException("el nombrecompleto del cliente es obligatorio");
+        }
         this.nombreCompleto = nombreCompleto;
     }
 
@@ -51,15 +61,19 @@ public class Cliente {
     }
 
     public void setNumero(String numero) {
-        this.numero = numero;
-    }
-
+        if (numero == null || numero.isBlank() ) {
+            throw new IllegalArgumentException("el numero del cliente debe ser obligatorio");
+        }
+        this.numero = numero.trim();
+     }
     public String getCorreo() {
         return correo;
     }
 
     public void setCorreo(String correo) {
-        this.correo = correo;
+        if (correo == null || correo.isBlank() || !correo.contains("@")) {
+            throw new IllegalArgumentException("debe ingresar un correo valido");
+        }
     }
     public List<TrabajoImpresion> getTrabajos() {
         return trabajos;
@@ -70,9 +84,12 @@ public class Cliente {
     }
 
     public void agregarTrabajo(TrabajoImpresion trabajo) {
-        if (trabajo != null) {
-            this.trabajos.add(trabajo);
+       if (trabajo != null && !this.trabajos.contains(trabajo)) {
+        if (this.id > 0) {
+            trabajo.setIdCliente(this.id);
         }
+        this.trabajos.add(trabajo);
+       }
     }
 
     @Override

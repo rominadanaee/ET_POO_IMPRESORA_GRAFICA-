@@ -7,12 +7,12 @@ public class Resina extends TrabajoImpresion{
 
     public Resina(int id, String codigoTrabajo, LocalDate fechaDeEntrga, int precioInicial, String estado, int idCliente, int mililitroResina){
         super(id, codigoTrabajo, fechaDeEntrga, precioInicial, estado, idCliente);
-        this.mililitroResina = mililitroResina;
+        setMililitroResina(mililitroResina);
     };
 
     public Resina(String codigoTrabajo, LocalDate fechaDeEntrga, int precioInicial, String estado, int idCliente, int mililitroResina){
         super(codigoTrabajo, fechaDeEntrga, precioInicial, estado, idCliente);
-        this.mililitroResina = mililitroResina;
+        setMililitroResina(mililitroResina);
     };
 
     @Override
@@ -21,18 +21,18 @@ public class Resina extends TrabajoImpresion{
     };
     
     @Override
-    public int CalcularPrecio(){
+    public int calcularPrecio(){
         return getPrecioInicial() + (mililitroResina * 80);
 
         
     };
 
     @Override
-    public String Detalle(){
+    public String detalle(){
         return "Código: " + getCodigoTrabajo()
              + " | Tipo: " + getTipo()
              + " | Resina: " + mililitroResina + " ml"
-             + " | Precio: $" + CalcularPrecio()
+             + " | Precio: $" + calcularPrecio()
              + " | Estado: " + getEstado();
     };
     
@@ -41,7 +41,11 @@ public class Resina extends TrabajoImpresion{
     }
 
     public void setMililitroResina(int mililitroResina) {
+        if (mililitroResina <= 0) {
+            throw new IllegalArgumentException("los mililitros deben ser mayores a 0");
+        }
         this.mililitroResina = mililitroResina;
+      
     }
 
 

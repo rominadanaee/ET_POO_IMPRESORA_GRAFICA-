@@ -20,7 +20,7 @@ public class ClienteController {
 
     public boolean actualizarCliente(int id, String nombre, String contacto, String correo) {
 
-        if (id <= 0) {
+        if (id < 0) {
             return false;
         }
         Cliente cliente = armarCliente(id, nombre, contacto, correo);
@@ -32,7 +32,9 @@ public class ClienteController {
     }
 
     private Cliente armarCliente(int id, String nombre, String contacto, String correo) {
-        if (nombre == null || nombre.isBlank()
+        try {
+
+            if (nombre == null || nombre.isBlank()
                 || contacto == null || contacto.isBlank()
                 || correo == null || correo.isBlank()
                 || !correo.contains("@")) {
@@ -42,5 +44,11 @@ public class ClienteController {
             return new Cliente(nombre.trim(), contacto.trim(), correo.trim());
         }
         return new Cliente(id, nombre.trim(), contacto.trim(), correo.trim());
-    }
-}
+    
+            
+        } catch (IllegalArgumentException e) {
+            System.out.println("error en la validacion del cliente:" + e.getMessage());
+            return  null;
+        
+        }
+}    }

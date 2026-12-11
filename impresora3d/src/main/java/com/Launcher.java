@@ -1,4 +1,4 @@
-package com.impresora3d;
+package com;
 
 public class Launcher {
     public static void main(String[] args) {

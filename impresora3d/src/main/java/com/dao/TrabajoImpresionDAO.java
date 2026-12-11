@@ -12,6 +12,9 @@ public interface TrabajoImpresionDAO {
     boolean eliminar(int id);
     int contarActivosPorTipo(String tipo);
 
+    String getUltimoError();
+
+
 
     
 }

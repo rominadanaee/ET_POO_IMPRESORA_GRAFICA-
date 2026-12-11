@@ -10,38 +10,38 @@ public abstract class TrabajoImpresion implements CotizableTrabajo,TrabajoIdenti
     private String estado;
     private int idCliente;
 
-    public TrabajoImpresion(int id, String codigoTrabajo, LocalDate fechaDeEntrga, int precioInicial, String estado, int idCliente){
-        this.id = id;
-        this.codigoTrabajo = codigoTrabajo;
-        this.fechaDeEntrega = fechaDeEntrga;
-        this.precioInicial = precioInicial;
-        this.estado = estado;
-        this.idCliente = idCliente;
+     public TrabajoImpresion(int id, String codigoTrabajo, LocalDate fechaDeEntrega, int precioInicial, String estado, int idCliente){
+        setId(id);
+        setCodigoTrabajo(codigoTrabajo);
+        setFechaDeEntrega(fechaDeEntrega);
+        setPrecioInicial(precioInicial);
+        setEstado(estado);
+        setIdCliente(idCliente);
     }
 
-    public TrabajoImpresion(){
-        
-    }
-
-    public TrabajoImpresion(String codigoTrabajo, LocalDate fechaDeEntrga, int precioInicial, String estado, int idCliente){
+    
+    public TrabajoImpresion(String codigoTrabajo, LocalDate fechaDeEntrega, int precioInicial, String estado, int idCliente){
         this.codigoTrabajo = codigoTrabajo;
-        this.fechaDeEntrega = fechaDeEntrga;
+        this.fechaDeEntrega = fechaDeEntrega;
         this.precioInicial = precioInicial;
         this.estado = estado;
-        this.idCliente = idCliente;
+        setId(id);
     }
 
     public abstract String getTipo();
     @Override
-    public abstract int CalcularPrecio();
+    public abstract int calcularPrecio();
     @Override
-    public abstract String Detalle();
+    public abstract String detalle();
 
     public int getId() {
         return id;
     }
 
     public void setId(int id) {
+        if ( id > 0) {
+            throw new IllegalArgumentException("el ide del trabajo tiene que ser mayor a 0");
+        }
         this.id = id;
     }
 
@@ -74,7 +74,10 @@ public abstract class TrabajoImpresion implements CotizableTrabajo,TrabajoIdenti
     }
 
     public void setEstado(String estado) {
-        this.estado = estado;
+    if (estado == null || (!estado.equals("pendiente") && !estado.equals("en proceso") && !estado.equals("entregado"))) {
+        throw new IllegalArgumentException("estado no valido");
+    }
+    this.estado =estado;
     }
 
     public int getIdCliente() {
@@ -82,6 +85,10 @@ public abstract class TrabajoImpresion implements CotizableTrabajo,TrabajoIdenti
     }
 
     public void setIdCliente(int idCliente) {
+        if (idCliente > 0) {
+            throw new IllegalArgumentException("el id del cliente debe ser mayor a 0");
+            
+        }
         this.idCliente = idCliente;
     }
 }

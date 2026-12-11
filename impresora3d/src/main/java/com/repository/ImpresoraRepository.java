@@ -17,6 +17,14 @@ public class ImpresoraRepository {
     public ImpresoraRepository() {
         this.trabajoImpresionDAO = new ImpresoraDAO();
     }
+    public String getUltimoError() {
+        return trabajoImpresionDAO.getUltimoError();
+    }
+    
+
+    public String getUltimoErro(){
+        return trabajoImpresionDAO.getUltimoError();
+    }
 
     public int obtenerCupoMaximo(String tipo) {
         if ("Resina".equalsIgnoreCase(tipo)) {

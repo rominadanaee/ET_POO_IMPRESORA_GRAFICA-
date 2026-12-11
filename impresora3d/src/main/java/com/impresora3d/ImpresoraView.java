@@ -198,7 +198,7 @@ public class ImpresoraView {
             colEstado.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEstado()));
 
             TableColumn<TrabajoImpresion, Number> colPrecioInicial = new TableColumn<>("Precio Total");
-            colPrecioInicial.setCellValueFactory( c -> new SimpleIntegerProperty(c.getValue().CalcularPrecio()));
+            colPrecioInicial.setCellValueFactory( c -> new SimpleIntegerProperty(c.getValue().calcularPrecio()));
 
             TableColumn<TrabajoImpresion,   String> colCliente = new TableColumn<>("Cliente");
             colCliente.setCellValueFactory( c -> new SimpleStringProperty(BuscarNombreCliente (c.getValue().getIdCliente())));
@@ -349,9 +349,12 @@ public class ImpresoraView {
             mostrarAlerta("Selección requerida", "Seleccione un trabajo de la tabla para actualizar.");
             return;
         }
-        if(cmbCliente.getValue() == null || txtFechaDeEntrega == null){
-            lblMensajes.setText("te falto seleccionar la fehca o cliente!!");
-
+        if (txtFechaDeEntrega.getValue() == null) {
+            mostrarAlerta("Dato faltante", "Debe seleccionar una fecha de entrega.");
+            return;
+        }
+        if (cmbCliente.getValue() == null) {
+            mostrarAlerta("Dato faltante", "Debe seleccionar un cliente.");
             return;
         }
 
@@ -365,21 +368,25 @@ public class ImpresoraView {
                 lblMensajes.setText("Datos actualizaods!!");
             }else{
                 lblMensajes.setText("Error al actualizar");
+                mostrarAlerta("No se pudo actualizar", controller.getUltimoMensaje());
             }
     }
 
-    private void accionEliminar(){
-        if(idSeleccionado == -1){
-            lblMensajes.setText("Selecciona uno Primero!");
+    private void accionEliminar() {
+        if (idSeleccionado == -1) {
+            lblMensajes.setText("Selecciona uno primero.");
+            mostrarAlerta("Selección requerida", "Seleccione un trabajo de la tabla para eliminar.");
             return;
         }
+
         boolean listo = controller.eliminarTrabajo(idSeleccionado);
-        if (listo){
-            lblMensajes.setText("Trabajo Eliminado");
+        if (listo) {
             accionLimpiar();
             cargarDatosEnTabla();
-        }else{
-            lblMensajes.setText("no se pudo eliminar!!");
+            lblMensajes.setText(controller.getUltimoMensaje());
+        } else {
+            lblMensajes.setText(controller.getUltimoMensaje());
+            mostrarAlerta("No se pudo eliminar", controller.getUltimoMensaje());
         }
     }
 

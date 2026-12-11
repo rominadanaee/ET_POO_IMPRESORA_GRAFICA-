@@ -1,5 +1,6 @@
 package com.model;
 
+
 import java.time.LocalDate;
 
 public class Filamento extends TrabajoImpresion{
@@ -7,12 +8,12 @@ public class Filamento extends TrabajoImpresion{
 
     public Filamento(int id, String codigoTrabajo, LocalDate fechaDeEntrga, int precioInicial, String estado, int idCliente, int pesoGramos){
         super(id, codigoTrabajo, fechaDeEntrga, precioInicial, estado, idCliente);
-        this.pesoGramos = pesoGramos;
+        setPesoGramos(pesoGramos);
     }
 
     public Filamento(String codigoTrabajo, LocalDate fechaDeEntrga, int precioInicial, String estado, int idCliente, int pesoGramos){
         super(codigoTrabajo, fechaDeEntrga, precioInicial, estado, idCliente);
-        this.pesoGramos = pesoGramos;
+        setPesoGramos(pesoGramos);
     }
 
     
@@ -23,7 +24,7 @@ public class Filamento extends TrabajoImpresion{
     };
 
     @Override
-    public int CalcularPrecio(){
+    public int calcularPrecio(){
 
         return getPrecioInicial() + (pesoGramos * 50);
 
@@ -31,11 +32,11 @@ public class Filamento extends TrabajoImpresion{
 
    
     @Override
-    public String Detalle() {
+    public String detalle() {
     return "Código: " + getCodigoTrabajo()
          + " | Tipo: " + getTipo()
          + " | Peso: " + pesoGramos + "g"
-         + " | Precio: $" + CalcularPrecio()
+         + " | Precio: $" + calcularPrecio()
          + " | Estado: " + getEstado();
 }
 
@@ -45,6 +46,9 @@ public class Filamento extends TrabajoImpresion{
     }
 
     public void setPesoGramos(int pesoGramos) {
+        if (pesoGramos > 0) {
+            throw  new  IllegalArgumentException("el peso en gramos del filamento debe ser mayor a 0");
+        }
         this.pesoGramos = pesoGramos;
     }
 

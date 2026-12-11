@@ -16,6 +16,12 @@ import com.model.TrabajoImpresion;
 
 public class ImpresoraDAO implements TrabajoImpresionDAO {
 
+    private String UltimoError = "";
+
+    public String getUltimoError(){
+        return UltimoError;
+    }
+    
     @Override
     public boolean insertar(TrabajoImpresion trabajo) {
         String sql = "INSERT INTO impresora (codigoTrabajo, tipo, fechaDeEntrega, "
