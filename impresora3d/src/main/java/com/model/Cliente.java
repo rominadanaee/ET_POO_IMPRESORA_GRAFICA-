@@ -39,7 +39,7 @@ public class Cliente {
 
     public void setId(int id) {
         
-        if (id > 0) {
+        if (id < 0) {
             throw  new IllegalArgumentException("El id del cliente debe ser mayor a 0");
         }
         this.id = id;
@@ -74,6 +74,7 @@ public class Cliente {
         if (correo == null || correo.isBlank() || !correo.contains("@")) {
             throw new IllegalArgumentException("debe ingresar un correo valido");
         }
+        this.correo = correo;
     }
     public List<TrabajoImpresion> getTrabajos() {
         return trabajos;

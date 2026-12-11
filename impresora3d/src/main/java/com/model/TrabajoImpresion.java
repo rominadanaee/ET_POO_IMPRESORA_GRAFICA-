@@ -21,11 +21,7 @@ public abstract class TrabajoImpresion implements CotizableTrabajo,TrabajoIdenti
 
     
     public TrabajoImpresion(String codigoTrabajo, LocalDate fechaDeEntrega, int precioInicial, String estado, int idCliente){
-        this.codigoTrabajo = codigoTrabajo;
-        this.fechaDeEntrega = fechaDeEntrega;
-        this.precioInicial = precioInicial;
-        this.estado = estado;
-        setId(id);
+    this(0, codigoTrabajo, fechaDeEntrega, precioInicial, estado, idCliente);
     }
 
     public abstract String getTipo();
@@ -39,7 +35,7 @@ public abstract class TrabajoImpresion implements CotizableTrabajo,TrabajoIdenti
     }
 
     public void setId(int id) {
-        if ( id > 0) {
+        if ( id < 0) {
             throw new IllegalArgumentException("el ide del trabajo tiene que ser mayor a 0");
         }
         this.id = id;
@@ -86,7 +82,7 @@ public abstract class TrabajoImpresion implements CotizableTrabajo,TrabajoIdenti
     }
 
     public void setIdCliente(int idCliente) {
-        if (idCliente > 0) {
+        if (idCliente <= 0) {
             throw new IllegalArgumentException("el id del cliente debe ser mayor a 0");
             
         }
