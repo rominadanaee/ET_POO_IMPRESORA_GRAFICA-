@@ -1,5 +1,6 @@
 package com.impresora3d;
 
+import com.controller.ClienteController;
 import com.model.Cliente;
 
 import javafx.collections.FXCollections;
@@ -25,7 +26,7 @@ public class ClienteModalView {
     private final Stage stage;
     private Cliente clienteSeleccionado;
 
-    private TextField txtId; 
+    private final ClienteController clienteController;
 
     
     private TextField txtNombre;
@@ -39,6 +40,7 @@ public class ClienteModalView {
     }
 
     public ClienteModalView(ObservableList<Cliente> clientesExistentes) {
+        this.clienteController = new ClienteController();
         this.listaClientes = clientesExistentes != null
                 ? clientesExistentes
                 : FXCollections.observableArrayList();
@@ -54,8 +56,7 @@ public class ClienteModalView {
         form.setHgap(10);
         form.setVgap(10);
 
-        txtId = new TextField();
-        txtId.setPromptText("Ej: 1");
+        
         txtNombre = new TextField();
         txtNombre.setPromptText("Nombre completo");
         txtCorreo = new TextField();
@@ -63,14 +64,14 @@ public class ClienteModalView {
         txtTelefono = new TextField();
         txtTelefono.setPromptText("+56912345678");
 
-        form.add(new Label("ID Cliente:"), 0, 0);
-        form.add(txtId, 1, 0);
-        form.add(new Label("Nombre:"), 0, 1);
-        form.add(txtNombre, 1, 1);
-        form.add(new Label("Correo:"), 0, 2);
-        form.add(txtCorreo, 1, 2);
-        form.add(new Label("Teléfono:"), 0, 3);
-        form.add(txtTelefono, 1, 3);
+        
+        
+        form.add(new Label("Nombre:"), 0, 0);
+        form.add(txtNombre, 1, 0);
+        form.add(new Label("Correo:"), 0, 1);
+        form.add(txtCorreo, 1, 1);
+        form.add(new Label("Teléfono:"), 0, 2);
+        form.add(txtTelefono, 1, 2);
 
         Button btnagregar = new Button("agregar a la lista");
         btnagregar.setOnAction( e -> agregarCliente());
@@ -86,7 +87,7 @@ public class ClienteModalView {
         colId.setCellValueFactory(new PropertyValueFactory<>("id"));
 
         TableColumn<Cliente, String> colNombre = new TableColumn<>("Nombre");
-        colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
+        colNombre.setCellValueFactory(new PropertyValueFactory<>("nombreCompleto"));
 
         TableColumn<Cliente, String> colCorreo = new TableColumn<>("Correo");
         colCorreo.setCellValueFactory(new PropertyValueFactory<>("correo"));
@@ -101,21 +102,30 @@ public class ClienteModalView {
 
     private void agregarCliente(){
         try {
-            int id = Integer.parseInt(txtId.getText().trim());
+            
             String nombre = txtNombre.getText().trim();
             String Correo = txtCorreo.getText().trim();
             String telefono = txtTelefono.getText().trim();
 
-            if (id <= 0 || nombre.isBlank() || Correo.isBlank()) {
-                mostaralerta("Validación", "ID mayor a 0, nombre y correo son obligatorios.");
+            if (nombre.isBlank() || telefono.isBlank() || Correo.isBlank() || !Correo.contains("@")) {
+                mostaralerta("Validacion", "Correo telefono y un correo (@) son obligatorios");
                 return;
                 
+            
             }
 
-            Cliente nuevo  = new Cliente(nombre, telefono, Correo);
-            listaClientes.add(nuevo);
-            tablaClientes.getSelectionModel().select(nuevo);
-            txtId.clear();
+            boolean guardar = clienteController.registrarCliente(nombre, telefono, Correo);
+            if (!guardar) {
+                mostaralerta("Error en Oracle", "No se  pudo guardar el cliente en la base de datos");
+                return ;
+            }
+
+            listaClientes.setAll(clienteController.obtenerClientes());
+            if (!listaClientes.isEmpty()) {
+                tablaClientes.getSelectionModel().select(0);;
+            }
+
+
             txtNombre.clear();
             txtTelefono.clear();
             txtCorreo.clear();
