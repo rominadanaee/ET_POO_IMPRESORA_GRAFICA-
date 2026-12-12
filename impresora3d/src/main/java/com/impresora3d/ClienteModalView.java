@@ -86,7 +86,7 @@ public class ClienteModalView {
 
         Button btnagregar = new Button("agregar a la lista");
         btnagregar.setOnAction(e -> agregarCliente());
-        Button btnUsarSeleccionado = new Button("Traspasar al Formulario");
+        Button btnUsarSeleccionado = new Button("Guardar");
         btnUsarSeleccionado.setOnAction(e -> confirmarSeleccion());
 
         HBox botones = new HBox(10, btnagregar, btnUsarSeleccionado);
