@@ -11,4 +11,7 @@ VALUES ('TF-002', 'Filamento', DATE '2026-12-18', 4000, 'En proceso', NULL, NULL
 INSERT INTO Impresora (codigoTrabajo, tipo, fechaDeEntrega, precioInicial, estado, mililitroResina, durezaS, pesoGramos, colorFilamento, anchoPulgadas, materialSoporte, id_cliente)
 VALUES ('TG-003', 'GranFormato', DATE '2026-12-20', 8000, 'Pendiente', NULL, NULL, NULL, NULL, 24, 'Vinilo', 3);
 
+SELECT id, codigoTrabajo, estado, colorFilamento FROM impresora WHERE tipo = 'Filamento';
+SELECT colorFilamento FROM impresora WHERE codigoTrabajo = 'FI-008';
+
 commit;

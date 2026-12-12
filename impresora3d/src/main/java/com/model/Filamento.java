@@ -17,7 +17,7 @@ public class Filamento extends TrabajoImpresion {
 
     public Filamento(String codigoTrabajo, LocalDate fechaDeEntrga, int precioInicial, String estado, int idCliente,
             double pesoGramos, String colorFilamento) {
-        super(codigoTrabajo, fechaDeEntrga, precioInicial, colorFilamento, idCliente);
+        super(codigoTrabajo, fechaDeEntrga, precioInicial, estado, idCliente);
         setPesoGramos(pesoGramos);
         setColorFilamento(colorFilamento);
     }

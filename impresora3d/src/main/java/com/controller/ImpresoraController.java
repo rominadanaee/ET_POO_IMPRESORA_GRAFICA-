@@ -60,7 +60,7 @@ public class ImpresoraController {
         boolean ok = impresoraRepository.actualizarTrabajo(trabajo);
         ultimoMensaje = ok
                 ? "Trabajo actualizado con éxito."
-                : "No se pudo actualizar el trabajo en la base de datos." + impresoraRepository.getUltimoError();
+                : "No se pudo actualizar. Revisa si el cupo de ese tipo está lleno. "+ impresoraRepository.getUltimoError();
         return ok;
     }
 

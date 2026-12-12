@@ -74,6 +74,7 @@ public class ImpresoraDAO implements TrabajoImpresionDAO {
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             System.out.println("error al insertar los datos: " + e.getMessage());
+            UltimoError = e.getMessage();
             return false;
         }
     }
@@ -115,6 +116,7 @@ public class ImpresoraDAO implements TrabajoImpresionDAO {
             }
         } catch (SQLException e) {
             System.out.println("error al seleccionar los datos: " + e.getMessage());
+            UltimoError = e.getMessage();
         }
         return lista;
     }
@@ -122,7 +124,7 @@ public class ImpresoraDAO implements TrabajoImpresionDAO {
     @Override
     public boolean actualizar(TrabajoImpresion trabajo) {
         String sql = "UPDATE impresora SET codigoTrabajo = ?, tipo = ?, fechaDeEntrega = ?, "
-                + "precioInicial = ?, estado = ?, mililitroResina = ?, durezaS = ?, pesoGramos = ?, colorFilamento = ?"
+                + "precioInicial = ?, estado = ?, mililitroResina = ?, durezaS = ?, pesoGramos = ?, colorFilamento = ?,"
                 + "anchoPulgadas = ?, materialSoporte = ?, id_cliente = ? WHERE id = ?"; 
 
         try (Connection conn = conexionDB.conexion();
@@ -172,6 +174,7 @@ public class ImpresoraDAO implements TrabajoImpresionDAO {
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             System.out.println("error al actualizar el trabajo: " + e.getMessage());
+            UltimoError = e.getMessage();
             return false;
         }
     }
@@ -186,6 +189,7 @@ public class ImpresoraDAO implements TrabajoImpresionDAO {
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             System.out.println("error al eliminar: " + e.getMessage());
+            UltimoError = e.getMessage();
             return false;
         }
     }

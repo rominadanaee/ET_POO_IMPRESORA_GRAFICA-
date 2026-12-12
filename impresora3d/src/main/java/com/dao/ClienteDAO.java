@@ -2,6 +2,7 @@ package com.dao;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.sql.Connection;
 
@@ -22,7 +23,7 @@ public class ClienteDAO implements IClienteDAO {
 
             return ps.executeUpdate() > 0;
 
-        } catch (Exception e) {
+        } catch (SQLException e) {
             System.out.println("error al insertar al cliente" + e.getMessage());
             return false;
         }
@@ -49,7 +50,7 @@ public class ClienteDAO implements IClienteDAO {
 
             }
 
-        } catch (Exception e) {
+        } catch (SQLException e) {
             System.out.println("Error al obtener clientes:" + e.getMessage());
         }
 
@@ -68,7 +69,7 @@ public class ClienteDAO implements IClienteDAO {
 
             return ps.executeUpdate() > 0;
 
-        } catch (Exception e) {
+        } catch (SQLException e) {
             System.out.println("error al actualizar los datos:" + e.getMessage());
             return false;
         }
@@ -84,7 +85,7 @@ public class ClienteDAO implements IClienteDAO {
             ps.setInt(1, id);
             return ps.executeUpdate() > 0;
 
-        } catch (Exception e) {
+        } catch (SQLException e) {
             System.out.println("error al eliminar cliente:" + e.getMessage());
             return false;
 
