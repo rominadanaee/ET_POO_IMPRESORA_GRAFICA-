@@ -45,7 +45,7 @@ public class ImpresoraDAO implements TrabajoImpresionDAO {
             } else if (trabajo instanceof Filamento) {
                 Filamento f = (Filamento) trabajo;
                 ps.setNull(6, java.sql.Types.NUMERIC);
-                ps.setInt(7, f.getPesoGramos());
+                ps.setDouble(7, f.getPesoGramos());
                 ps.setNull(8, java.sql.Types.NUMERIC);
             } else if (trabajo instanceof GranFormato) {
                 GranFormato g = (GranFormato) trabajo;
@@ -91,7 +91,7 @@ public class ImpresoraDAO implements TrabajoImpresionDAO {
                     int ml = rs.getInt("mililitroResina");
                     lista.add(new Resina(id, codigo, fecha, precioInicial, estado, idCliente, ml));
                 } else if ("Filamento".equalsIgnoreCase(tipo)) {
-                    int gramos = rs.getInt("pesoGramos");
+                    double gramos = rs.getDouble("pesoGramos");
                     lista.add(new Filamento(id, codigo, fecha, precioInicial, estado, idCliente, gramos));
                 } else if ("GranFormato".equalsIgnoreCase(tipo) || "Gran formato".equalsIgnoreCase(tipo)) {
                     int pulgadas = rs.getInt("anchoPulgadas");
@@ -127,7 +127,7 @@ public class ImpresoraDAO implements TrabajoImpresionDAO {
             } else if (trabajo instanceof Filamento) {
                 Filamento f = (Filamento) trabajo;
                 ps.setNull(6, java.sql.Types.NUMERIC);
-                ps.setInt(7, f.getPesoGramos());
+                ps.setDouble(7, f.getPesoGramos());
                 ps.setNull(8, java.sql.Types.NUMERIC);
             } else if (trabajo instanceof GranFormato) {
                 GranFormato g = (GranFormato) trabajo;

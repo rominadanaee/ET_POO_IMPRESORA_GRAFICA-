@@ -26,7 +26,4 @@ public interface  TrabajoIdentificable {
 
     String getEstado();
     void setEstado(String estado);
-
-
-    
 }

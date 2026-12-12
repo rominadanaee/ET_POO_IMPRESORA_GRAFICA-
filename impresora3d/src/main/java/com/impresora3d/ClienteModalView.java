@@ -6,7 +6,9 @@ import com.model.Cliente;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -28,13 +30,12 @@ public class ClienteModalView {
 
     private final ClienteController clienteController;
 
-    
     private TextField txtNombre;
     private TextField txtCorreo;
     private TextField txtTelefono;
     private TableView<Cliente> tablaClientes;
     private final ObservableList<Cliente> listaClientes;
- 
+
     public ClienteModalView() {
         this(FXCollections.observableArrayList());
     }
@@ -48,7 +49,7 @@ public class ClienteModalView {
         inicializarUI();
     }
 
-    private void inicializarUI(){
+    private void inicializarUI() {
         stage.setTitle("Gestión y Selección de Cliente");
         stage.initModality(Modality.APPLICATION_MODAL);
         GridPane form = new GridPane();
@@ -56,25 +57,35 @@ public class ClienteModalView {
         form.setHgap(10);
         form.setVgap(10);
 
-        
         txtNombre = new TextField();
         txtNombre.setPromptText("Nombre completo");
+        txtNombre.setTextFormatter(
+                new TextFormatter<String>(c -> c.getControlNewText().matches("[\\p{L} ]{0,50}") ? c : null));
+
         txtCorreo = new TextField();
         txtCorreo.setPromptText("correo@ejemplo.com");
-        txtTelefono = new TextField();
-        txtTelefono.setPromptText("+56912345678");
 
-        
-        
+        txtTelefono = new TextField();
+        txtTelefono.setPromptText("12345678");
+        txtTelefono
+                .setTextFormatter(new TextFormatter<String>(c -> c.getControlNewText().matches("\\d{0,8}") ? c : null));
+
+        HBox telefonBox = new HBox(5, new Label("+56 9"), txtTelefono);
+        telefonBox.setAlignment(Pos.CENTER_LEFT);
+
+        Label lblAyudaCorreo = new Label(
+                "Correo válido: @gmail.com, @outlook.com, @hotmail.com, @yahoo.com o @icloud.com");
+        lblAyudaCorreo.setWrapText(true);
+
         form.add(new Label("Nombre:"), 0, 0);
         form.add(txtNombre, 1, 0);
         form.add(new Label("Correo:"), 0, 1);
         form.add(txtCorreo, 1, 1);
         form.add(new Label("Teléfono:"), 0, 2);
-        form.add(txtTelefono, 1, 2);
+        form.add(telefonBox, 1, 2);
 
         Button btnagregar = new Button("agregar a la lista");
-        btnagregar.setOnAction( e -> agregarCliente());
+        btnagregar.setOnAction(e -> agregarCliente());
         Button btnUsarSeleccionado = new Button("Traspasar al Formulario");
         btnUsarSeleccionado.setOnAction(e -> confirmarSeleccion());
 
@@ -92,69 +103,65 @@ public class ClienteModalView {
         TableColumn<Cliente, String> colCorreo = new TableColumn<>("Correo");
         colCorreo.setCellValueFactory(new PropertyValueFactory<>("correo"));
 
-        tablaClientes.getColumns().addAll(colId, colNombre, colCorreo);
+        TableColumn<Cliente, String> colTelefono = new TableColumn<>("Telefono");
+        colTelefono.setCellValueFactory(new PropertyValueFactory<>("numero"));
 
-        VBox root = new VBox(12, new Label("Seleccione o registre un cliente:"), form, botones, tablaClientes);
+        tablaClientes.getColumns().addAll(colId, colNombre, colCorreo, colTelefono);
+
+        VBox root = new VBox(12, new Label("Seleccione o registre un cliente:"), form, lblAyudaCorreo, botones,
+                tablaClientes);
         root.setPadding(new Insets(15));
 
-        stage.setScene(new Scene(root, 460, 420));
+        stage.setScene(new Scene(root, 460, 460));
     }
 
-    private void agregarCliente(){
+    private void agregarCliente() {
         try {
-            
+
             String nombre = txtNombre.getText().trim();
             String Correo = txtCorreo.getText().trim();
             String telefono = txtTelefono.getText().trim();
 
-            if (nombre.isBlank() || telefono.isBlank() || Correo.isBlank() || !Correo.contains("@")) {
-                mostaralerta("Validacion", "Correo telefono y un correo (@) son obligatorios");
-                return;
-                
-            
-            }
-
             boolean guardar = clienteController.registrarCliente(nombre, telefono, Correo);
             if (!guardar) {
-                mostaralerta("Error en Oracle", "No se  pudo guardar el cliente en la base de datos");
-                return ;
+                mostaralerta("No se pudo guardar", clienteController.getUltimoMensaje());
+                return;
             }
 
             listaClientes.setAll(clienteController.obtenerClientes());
             if (!listaClientes.isEmpty()) {
-                tablaClientes.getSelectionModel().select(0);;
+                tablaClientes.getSelectionModel().select(0);
+                ;
             }
-
 
             txtNombre.clear();
             txtTelefono.clear();
             txtCorreo.clear();
 
-            
         } catch (NumberFormatException e) {
-        mostaralerta("Dato inválido", "El ID del cliente debe ser un número entero.");
+            mostaralerta("Dato inválido", "El ID del cliente debe ser un número entero.");
 
         }
 
-
     }
 
-    private  void confirmarSeleccion(){
+    private void confirmarSeleccion() {
         Cliente elegido = tablaClientes.getSelectionModel().getSelectedItem();
         if (elegido == null) {
             mostaralerta("Sin selección", "Selecciona un cliente de la tabla antes de traspasar.");
             return;
-            
+
         }
         this.clienteSeleccionado = elegido;
         stage.close();
     }
 
-    public Cliente mostrarYesperar(){
+    public Cliente mostrarYesperar() {
         stage.showAndWait();
         return clienteSeleccionado;
     }
-    private void mostaralerta(String titulo, String mensaje){
+
+    private void mostaralerta(String titulo, String mensaje) {
         Alert alert = new Alert(AlertType.WARNING);
         alert.setTitle(titulo);
         alert.setHeaderText(null);
@@ -162,14 +169,4 @@ public class ClienteModalView {
         alert.showAndWait();
 
     }
-    
-
-        
-    }
-
-
-
-
-
-
-
+}

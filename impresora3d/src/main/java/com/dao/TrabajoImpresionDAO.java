@@ -14,7 +14,4 @@ public interface TrabajoImpresionDAO {
 
     String getUltimoError();
 
-
-
-    
 }

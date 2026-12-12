@@ -48,7 +48,5 @@ public class GranFormato extends TrabajoImpresion{
             throw new IllegalArgumentException("el ancho debe ser mayor a 0");
         }
         this.anchoPulgadas = anchoPulgadas;
-    
     }
-
 }

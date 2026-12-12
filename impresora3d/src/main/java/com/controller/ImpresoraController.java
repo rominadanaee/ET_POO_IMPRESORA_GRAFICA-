@@ -14,12 +14,11 @@ public class ImpresoraController {
     private ImpresoraRepository impresoraRepository = new ImpresoraRepository();
     private String ultimoMensaje = "";
 
-    public String getUltimoMensaje(){
+    public String getUltimoMensaje() {
         return ultimoMensaje;
-    
+
     }
 
-        
     public boolean insertarImpresion(String codigoTrabajo, String tipo, String fechaDeEntrega,
             String precioInicialTxt, String estado, String id_cliente,
             String mililitroResinaTxt, String anchoPulgadasTxt, String pesoGramosTxt) {
@@ -29,20 +28,19 @@ public class ImpresoraController {
             return false;
         }
 
-        if ( !impresoraRepository.hayCupoDisponible(trabajo.getTipo())) {
+        if (!impresoraRepository.hayCupoDisponible(trabajo.getTipo())) {
             ultimoMensaje = "no de pudo registar alcanzo el cupo maximo de trabajos";
             return false;
         }
         boolean ok = impresoraRepository.registrarTrabajo(trabajo);
 
-        ultimoMensaje =ok
-        ? "Trabajo registrado con exito"
-        : "error en oracle al guardar" + impresoraRepository.getUltimoError();
+        ultimoMensaje = ok
+                ? "Trabajo registrado con exito"
+                : "error en oracle al guardar" + impresoraRepository.getUltimoError();
         return ok;
 
     }
 
-    
     public ArrayList<TrabajoImpresion> obtenerTrabajos() {
         return impresoraRepository.obtenerTodos();
     }
@@ -50,7 +48,7 @@ public class ImpresoraController {
     public boolean actualizarTrabajo(int id, String codigoTrabajo, String tipo, String fechaDeEntrega,
             String precioInicialTxt, String estado, String id_cliente,
             String mililitroResinaTxt, String anchoPulgadasTxt, String pesoGramosTxt) {
-        if (id <= 0) { 
+        if (id <= 0) {
             ultimoMensaje = "Seleccione un trabajo de la tabla antes de actualizar.";
             return false;
         }
@@ -61,7 +59,7 @@ public class ImpresoraController {
         }
         boolean ok = impresoraRepository.actualizarTrabajo(trabajo);
         ultimoMensaje = ok
-          ? "Trabajo actualizado con éxito."
+                ? "Trabajo actualizado con éxito."
                 : "No se pudo actualizar el trabajo en la base de datos." + impresoraRepository.getUltimoError();
         return ok;
     }
@@ -80,66 +78,100 @@ public class ImpresoraController {
 
     private TrabajoImpresion armarTrabajo(int id, String codigoTrabajo, String tipo, String fechaDeEntrega,
             String precioInicialTxt, String estado, String id_cliente,
-            String mililitroResinaTxt, String anchoPulgadasTxt, String pesoGramosTxt){
-                try {
-                    if (codigoTrabajo == null || codigoTrabajo.isBlank()
-                            || tipo == null || fechaDeEntrega == null || fechaDeEntrega.isBlank()
-                            || estado == null || estado.isBlank()) {
-                       ultimoMensaje = "Complete todos los campos obligatorios (código, tipo, fecha y estado).";
+            String mililitroResinaTxt, String anchoPulgadasTxt, String pesoGramosTxt) {
+        try {
+            if (codigoTrabajo == null || codigoTrabajo.isBlank()
+                    || tipo == null || fechaDeEntrega == null || fechaDeEntrega.isBlank()
+                    || estado == null || estado.isBlank()) {
+                ultimoMensaje = "Complete todos los campos obligatorios (código, tipo, fecha y estado).";
                 return null;
-                         
-                    }
-                    LocalDate fecha = LocalDate.parse(fechaDeEntrega.trim());
-                    int precio = Integer.parseInt(precioInicialTxt.trim());
-                    int idCliente = Integer.parseInt(id_cliente.trim());
-                    if (precio <= 0 || idCliente <= 0) {
-                        ultimoMensaje = "El precio inicial y el cliente deben ser mayores a 0." + impresoraRepository.getUltimoError();
-                        return null;
-                    }
 
-                    TrabajoImpresion trabajo;
-                    if ("resina".equalsIgnoreCase(tipo)) {
-                        int ml = Integer.parseInt(mililitroResinaTxt != null ? mililitroResinaTxt.trim() : "");
-                        if (ml <= 0) {
-                            ultimoMensaje = "Los mililitros de resina deben ser mayores a 0.";
-                            return null;
-                        }
-                        trabajo = new Resina(codigoTrabajo.trim(), fecha, precio, estado.trim(), idCliente, ml);
-                    } else if ("Filamento".equalsIgnoreCase(tipo)) {
-                        int gramos = Integer.parseInt(pesoGramosTxt.trim());
-                        if (gramos <= 0) {
-                          ultimoMensaje = "El peso en gramos del filamento debe ser mayor a 0.";
-                            return null;
-                        }
-                        trabajo = new Filamento(codigoTrabajo.trim(), fecha, precio, estado.trim(), idCliente, gramos);
-                    }else if ("GranFormato".equalsIgnoreCase(tipo)) {
-                        int pulgadas = Integer.parseInt(anchoPulgadasTxt.trim());
-                        if (pulgadas <= 0) {
-                            ultimoMensaje = "El ancho en pulgadas debe ser mayor a 0." + impresoraRepository.getUltimoError();
-                            return null;
-                        }
-                        trabajo = new GranFormato(codigoTrabajo.trim(), fecha, precio, estado.trim(), idCliente, pulgadas);
-                    } else {
-                        ultimoMensaje = "Tipo de trabajo no válido: " + tipo;
-                        return null;
-                    }
-                    trabajo.setId(id);
-                    return trabajo;
-                } catch (DateTimeParseException  e) {
-                    System.out.println("Dato invalido: " + e.getMessage());
-                    ultimoMensaje = "Fecha inválida. Seleccione una fecha válida en el calendario.";
-                    return null;
-                }
-                catch(NumberFormatException e){
-                    System.out.println("Dato numerico invalido:" + e.getMessage());
-                    ultimoMensaje = e.getMessage();
-                    return  null;
-
-                }
-                catch(IllegalArgumentException e)    {
-                    System.out.println("validacion del modelo" + e.getMessage());
-                    return null;
-
-                }
             }
+            String codigo = codigoTrabajo.trim().toUpperCase();
+            if (!codigo.matches("[A-Z]{1,3}-\\d{3}")) {
+                ultimoMensaje = "El codigo debe tener de 1 a 3 letras, un guion y 3 numeros (ej: PSI-002). Maximo 7 caracteres.";
+                return null;
+            }
+
+            LocalDate fecha = LocalDate.parse(fechaDeEntrega.trim());
+            int precio;
+            try {
+                precio = Integer.parseInt(precioInicialTxt.trim());
+
+            } catch (NumberFormatException | NullPointerException e) {
+                ultimoMensaje = "Error solo se aceptan caracteres numericos en precio inicial";
+                return null;
+            }
+
+            int idCliente = Integer.parseInt(id_cliente.trim());
+            if (precio <= 0 || idCliente <=0) {
+                ultimoMensaje = "El precio inicial y el cliente deben ser mayores a 0.";
+                return null;
+            }
+            
+            TrabajoImpresion trabajo;
+            if ("resina".equalsIgnoreCase(tipo)) {
+                int ml;
+                try {
+                    ml = Integer.parseInt(mililitroResinaTxt.trim());
+                } catch (NumberFormatException | NullPointerException e) {
+                    ultimoMensaje = "Error solo se aceptan caracteres numéricos enteros en mililitros de resina";
+                    return null;
+                }
+
+                if (ml <= 0) {
+                    ultimoMensaje = "Los mililitros de resina deben ser mayores a 0.";
+                    return null;
+                }
+                trabajo = new Resina(codigo, fecha, precio, estado.trim(), idCliente, ml);
+            } else if ("Filamento".equalsIgnoreCase(tipo)) {
+                double gramos;
+                try {
+                    gramos = Double.parseDouble(pesoGramosTxt.trim().replace(',', '.'));
+                } catch (NumberFormatException | NullPointerException e) {
+                    ultimoMensaje = "Error solo se aceptan caracteres numericos y decimales con (,) en peso (gramos)";
+                    return null;
+                }
+                if (gramos <= 0) {
+                    ultimoMensaje = "El peso en gramos del filamento debe ser mayor a 0.";
+                    return null;
+                }
+
+                trabajo = new Filamento(codigo, fecha, precio, estado.trim(), idCliente, gramos);
+            } else if ("GranFormato".equalsIgnoreCase(tipo)) {
+                int pulgadas;
+                try {
+                    pulgadas = Integer.parseInt(anchoPulgadasTxt.trim());
+                } catch (NumberFormatException | NullPointerException e) {
+                    ultimoMensaje = "Error solo se aceptan caracteres numéricos enteros en Ancho (pulgadas)";
+                    return null;
+                }
+                if (pulgadas <= 0) {
+                    ultimoMensaje = "El ancho en pulgadas debe ser mayor a 0.";
+                    return null;
+                }
+                trabajo = new GranFormato(codigo, fecha, precio, estado.trim(), idCliente, pulgadas);
+            } else {
+                ultimoMensaje = "Tipo de trabajo no válido: " + tipo;
+                return null;
+            }
+
+            trabajo.setId(id);
+            return trabajo;
+        } catch (DateTimeParseException e) {
+            System.out.println("Dato invalido: " + e.getMessage());
+            ultimoMensaje = "Fecha inválida. Seleccione una fecha válida en el calendario.";
+            return null;
+        } catch (NumberFormatException e) {
+            System.out.println("Dato numerico invalido:" + e.getMessage());
+            ultimoMensaje = "Seleccione un cliente antes de guardar";
+            return null;
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("validacion del modelo" + e.getMessage());
+            ultimoMensaje = e.getMessage();
+            return null;
+
+        }
+    }
 }

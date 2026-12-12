@@ -21,8 +21,4 @@ public class conexionDB {
             System.out.println("error con la conexion" + e.getMessage());
         }
     }
-}
-
-
-
-    
+}    

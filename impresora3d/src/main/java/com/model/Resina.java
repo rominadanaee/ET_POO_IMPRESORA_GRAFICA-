@@ -44,9 +44,6 @@ public class Resina extends TrabajoImpresion{
         if (mililitroResina <= 0) {
             throw new IllegalArgumentException("los mililitros deben ser mayores a 0");
         }
-        this.mililitroResina = mililitroResina;
-      
+        this.mililitroResina = mililitroResina; 
     }
-
-
 }
