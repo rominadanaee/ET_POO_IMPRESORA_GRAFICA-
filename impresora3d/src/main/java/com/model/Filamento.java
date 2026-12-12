@@ -6,17 +6,20 @@ import java.time.LocalDate;
 
 public class Filamento extends TrabajoImpresion {
     private double pesoGramos;
+    private String colorFilamento;
 
     public Filamento(int id, String codigoTrabajo, LocalDate fechaDeEntrga, int precioInicial, String estado,
-            int idCliente, double pesoGramos) {
+            int idCliente, double pesoGramos, String colorFilamento) {
         super(id, codigoTrabajo, fechaDeEntrga, precioInicial, estado, idCliente);
         setPesoGramos(pesoGramos);
+        setColorFilamento(colorFilamento);
     }
 
     public Filamento(String codigoTrabajo, LocalDate fechaDeEntrga, int precioInicial, String estado, int idCliente,
-            double pesoGramos) {
-        super(codigoTrabajo, fechaDeEntrga, precioInicial, estado, idCliente);
+            double pesoGramos, String colorFilamento) {
+        super(codigoTrabajo, fechaDeEntrga, precioInicial, colorFilamento, idCliente);
         setPesoGramos(pesoGramos);
+        setColorFilamento(colorFilamento);
     }
 
     @Override
@@ -26,9 +29,7 @@ public class Filamento extends TrabajoImpresion {
 
     @Override
     public int calcularPrecio() {
-
         return getPrecioInicial() + (int) Math.round(pesoGramos * 50);
-
     };
 
     @Override
@@ -36,6 +37,7 @@ public class Filamento extends TrabajoImpresion {
         return "Código: " + getCodigoTrabajo()
                 + " | Tipo: " + getTipo()
                 + " | Peso: " + pesoGramos + "g"
+                + " | Color: " + colorFilamento
                 + " | Precio: $" + calcularPrecio()
                 + " | Estado: " + getEstado();
     }
@@ -50,4 +52,16 @@ public class Filamento extends TrabajoImpresion {
         }
         this.pesoGramos = pesoGramos;
     }
+
+        public String getColorFilamento() {
+        return colorFilamento;
+    }
+
+    public void setColorFilamento(String colorFilamento) {
+        if(colorFilamento == null || colorFilamento.isBlank()){
+            throw new IllegalArgumentException("Escriba un color de filamento");
+        }
+        this.colorFilamento = colorFilamento;
+    }
+
 }

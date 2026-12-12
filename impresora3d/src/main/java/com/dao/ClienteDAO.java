@@ -54,7 +54,6 @@ public class ClienteDAO implements IClienteDAO {
         }
 
         return lista;
-
     }
 
     @Override
@@ -79,7 +78,8 @@ public class ClienteDAO implements IClienteDAO {
     @Override
     public boolean eliminar(int id) {
         String sql = "DELETE FROM cliente WHERE id = ?";
-        try (Connection conn = conexionDB.conexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = conexionDB.conexion(); 
+            PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setInt(1, id);
             return ps.executeUpdate() > 0;

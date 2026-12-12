@@ -16,7 +16,10 @@ CREATE TABLE Impresora (
     precioInicial NUMBER NOT NULL CHECK(precioInicial >= 0),
     estado VARCHAR2(20) NOT NULL CHECK(estado IN('Pendiente', 'En proceso', 'Entregado')),
     mililitroResina NUMBER CHECK(mililitroResina >= 0),
+    durezaS NUMBER CHECK(durezaS between 0 and 100),
     pesoGramos NUMBER CHECK(pesoGramos >= 0),
+    colorFilamento VARCHAR2(20),
     anchoPulgadas NUMBER CHECK(anchoPulgadas >= 0),
+    materialSoporte VARCHAR2(35),
     id_cliente NUMBER NOT NULL REFERENCES cliente(id)
 );

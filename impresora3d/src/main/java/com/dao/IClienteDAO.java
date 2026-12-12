@@ -10,5 +10,4 @@ public interface IClienteDAO  {
     ArrayList<Cliente> ObtenerTodos();
     boolean actualizar(Cliente cliente);
     boolean eliminar(int id);
-   ;
 }

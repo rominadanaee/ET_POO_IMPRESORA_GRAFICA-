@@ -131,7 +131,6 @@ public class ClienteModalView {
             listaClientes.setAll(clienteController.obtenerClientes());
             if (!listaClientes.isEmpty()) {
                 tablaClientes.getSelectionModel().select(0);
-                ;
             }
 
             txtNombre.clear();

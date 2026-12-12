@@ -68,7 +68,7 @@
         <artifactId>javafx-maven-plugin</artifactId>
         <version>0.0.8</version>
         <configuration>
-          <mainClass>com.impresora3d.Main</mainClass>
+          <mainClass>com.Main</mainClass>
         </configuration>
       </plugin>
     </plugins>

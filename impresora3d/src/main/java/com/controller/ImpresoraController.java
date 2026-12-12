@@ -21,9 +21,9 @@ public class ImpresoraController {
 
     public boolean insertarImpresion(String codigoTrabajo, String tipo, String fechaDeEntrega,
             String precioInicialTxt, String estado, String id_cliente,
-            String mililitroResinaTxt, String anchoPulgadasTxt, String pesoGramosTxt) {
+            String mililitroResinaTxt, String durezaSTxt, String anchoPulgadasTxt, String materialSoporteTxt, String pesoGramosTxt, String colorFilamentoTxt) {
         TrabajoImpresion trabajo = armarTrabajo(0, codigoTrabajo, tipo, fechaDeEntrega, precioInicialTxt,
-                estado, id_cliente, mililitroResinaTxt, anchoPulgadasTxt, pesoGramosTxt);
+                estado, id_cliente, mililitroResinaTxt, durezaSTxt, anchoPulgadasTxt, materialSoporteTxt, pesoGramosTxt, colorFilamentoTxt);
         if (trabajo == null) {
             return false;
         }
@@ -47,13 +47,13 @@ public class ImpresoraController {
 
     public boolean actualizarTrabajo(int id, String codigoTrabajo, String tipo, String fechaDeEntrega,
             String precioInicialTxt, String estado, String id_cliente,
-            String mililitroResinaTxt, String anchoPulgadasTxt, String pesoGramosTxt) {
+            String mililitroResinaTxt, String durezaSTxt, String anchoPulgadasTxt, String materialSoporteTxt, String pesoGramosTxt, String colorFilamentoTxt) {
         if (id <= 0) {
             ultimoMensaje = "Seleccione un trabajo de la tabla antes de actualizar.";
             return false;
         }
         TrabajoImpresion trabajo = armarTrabajo(id, codigoTrabajo, tipo, fechaDeEntrega, precioInicialTxt,
-                estado, id_cliente, mililitroResinaTxt, anchoPulgadasTxt, pesoGramosTxt);
+                estado, id_cliente, mililitroResinaTxt, durezaSTxt, anchoPulgadasTxt, materialSoporteTxt, pesoGramosTxt, colorFilamentoTxt);
         if (trabajo == null) {
             return false;
         }
@@ -78,7 +78,7 @@ public class ImpresoraController {
 
     private TrabajoImpresion armarTrabajo(int id, String codigoTrabajo, String tipo, String fechaDeEntrega,
             String precioInicialTxt, String estado, String id_cliente,
-            String mililitroResinaTxt, String anchoPulgadasTxt, String pesoGramosTxt) {
+            String mililitroResinaTxt, String durezaSTxt, String anchoPulgadasTxt, String materialSoporteTxt, String pesoGramosTxt, String colorFilamentoTxt) {
         try {
             if (codigoTrabajo == null || codigoTrabajo.isBlank()
                     || tipo == null || fechaDeEntrega == null || fechaDeEntrega.isBlank()
@@ -112,18 +112,20 @@ public class ImpresoraController {
             TrabajoImpresion trabajo;
             if ("resina".equalsIgnoreCase(tipo)) {
                 int ml;
+                int dureza;
                 try {
                     ml = Integer.parseInt(mililitroResinaTxt.trim());
+                    dureza = Integer.parseInt(durezaSTxt.trim());
                 } catch (NumberFormatException | NullPointerException e) {
-                    ultimoMensaje = "Error solo se aceptan caracteres numéricos enteros en mililitros de resina";
+                    ultimoMensaje = "Error solo se aceptan caracteres numéricos enteros en mililitros de resina y dureza";
                     return null;
                 }
 
-                if (ml <= 0) {
-                    ultimoMensaje = "Los mililitros de resina deben ser mayores a 0.";
+                if (ml <= 0 || dureza <= 0) {
+                    ultimoMensaje = "Los mililitros de resina y dureza deben ser mayores a 0.";
                     return null;
                 }
-                trabajo = new Resina(codigo, fecha, precio, estado.trim(), idCliente, ml);
+                trabajo = new Resina(codigo, fecha, precio, estado.trim(), idCliente, ml, dureza);
             } else if ("Filamento".equalsIgnoreCase(tipo)) {
                 double gramos;
                 try {
@@ -136,8 +138,12 @@ public class ImpresoraController {
                     ultimoMensaje = "El peso en gramos del filamento debe ser mayor a 0.";
                     return null;
                 }
+                if(colorFilamentoTxt == null || colorFilamentoTxt.isBlank()){
+                    ultimoMensaje = "debe ingresar el color del filamento";
+                    return null;
+                }
 
-                trabajo = new Filamento(codigo, fecha, precio, estado.trim(), idCliente, gramos);
+                trabajo = new Filamento(codigo, fecha, precio, estado.trim(), idCliente, gramos, colorFilamentoTxt.trim());
             } else if ("GranFormato".equalsIgnoreCase(tipo)) {
                 int pulgadas;
                 try {
@@ -150,7 +156,10 @@ public class ImpresoraController {
                     ultimoMensaje = "El ancho en pulgadas debe ser mayor a 0.";
                     return null;
                 }
-                trabajo = new GranFormato(codigo, fecha, precio, estado.trim(), idCliente, pulgadas);
+                if(materialSoporteTxt == null || materialSoporteTxt.isBlank()){
+                    ultimoMensaje = "debe ingresar el material de soporte";
+                }
+                trabajo = new GranFormato(codigo, fecha, precio, estado.trim(), idCliente, pulgadas, materialSoporteTxt.trim());
             } else {
                 ultimoMensaje = "Tipo de trabajo no válido: " + tipo;
                 return null;

@@ -1,15 +1,17 @@
 package com.controller;
 
 import java.util.ArrayList;
-
-import com.dao.ClienteDAO;
 import com.model.Cliente;
+import com.repository.ClienteRepository;
 
 public class ClienteController {
 
-    private ClienteDAO clienteDAO = new ClienteDAO();
-
+    private final ClienteRepository clienteRepository;
     private String ultimoMensaje = "";
+
+    public ClienteController(){
+        this.clienteRepository = new ClienteRepository();
+    }
 
     public String getUltimoMensaje() {
         return ultimoMensaje;
@@ -20,18 +22,17 @@ public class ClienteController {
         if (cliente == null) {
             return false;
         }
-        boolean ok = clienteDAO.Insertar(cliente);
+        boolean ok = clienteRepository.registrarCliente(cliente);
         ultimoMensaje = ok ? "Cliente registrado con exito."
                 : "No se pudo guardar el cliente en la base de datos.";
         return ok;
     }
 
     public ArrayList<Cliente> obtenerClientes() {
-        return clienteDAO.ObtenerTodos();
+        return clienteRepository.obtenerTodos();
     }
 
     public boolean actualizarCliente(int id, String nombre, String contacto, String correo) {
-
         if (id <= 0) {
             ultimoMensaje = "Seleccione un cliente antes de actualizar.";
             return false;
@@ -40,14 +41,20 @@ public class ClienteController {
         if (cliente == null) {
             return false;
         }
-        boolean ok = clienteDAO.actualizar(cliente);
+        boolean ok = clienteRepository.actualizarCliente(cliente);
         ultimoMensaje = ok ? "Cliente actualizado con exito."
                 : "No se pudo actualizar el cliente en la base de datos.";
         return ok;
     }
 
     public boolean eliminarCliente(int id) {
-        return id > 0 && clienteDAO.eliminar(id);
+        if(id<= 0){
+            ultimoMensaje = "selecciones un cliente antes de eliminarlo";
+            return false;
+        }
+        boolean todoBien = clienteRepository.eliminarCliente(id);
+        ultimoMensaje = todoBien ? "Cliente eliminado exitosamente! ( *︾▽︾)" : "no se pudo eliminar el cliente";
+        return todoBien;
     }
 
     private Cliente armarCliente(int id, String nombre, String contacto, String correo) {

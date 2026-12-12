@@ -24,9 +24,9 @@ public class ImpresoraDAO implements TrabajoImpresionDAO {
     
     @Override
     public boolean insertar(TrabajoImpresion trabajo) {
-        String sql = "INSERT INTO impresora (codigoTrabajo, tipo, fechaDeEntrega, "
-                + "precioInicial, estado, mililitroResina, pesoGramos, anchoPulgadas, id_cliente) "
-                + "VALUES (?,?,?,?,?,?,?,?,?)";
+        String sql = "INSERT INTO impresora (codigoTrabajo, tipo, fechaDeEntrega,"
+                + "precioInicial, estado, mililitroResina, durezaS, pesoGramos, colorFilamento, anchoPulgadas, materialSoporte, id_cliente) "
+                + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)";
 
         try (Connection conn = conexionDB.conexion();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -40,25 +40,37 @@ public class ImpresoraDAO implements TrabajoImpresionDAO {
             if (trabajo instanceof Resina) {
                 Resina r = (Resina) trabajo;
                 ps.setInt(6, r.getMililitroResina());
-                ps.setNull(7, java.sql.Types.NUMERIC);
+                ps.setInt(7, r.getDurezaS());
                 ps.setNull(8, java.sql.Types.NUMERIC);
+                ps.setNull(9, java.sql.Types.VARCHAR);
+                ps.setNull(10, java.sql.Types.NUMERIC);
+                ps.setNull(11, java.sql.Types.VARCHAR);
             } else if (trabajo instanceof Filamento) {
                 Filamento f = (Filamento) trabajo;
                 ps.setNull(6, java.sql.Types.NUMERIC);
-                ps.setDouble(7, f.getPesoGramos());
-                ps.setNull(8, java.sql.Types.NUMERIC);
+                ps.setNull(7, java.sql.Types.NUMERIC);
+                ps.setDouble(8, f.getPesoGramos());
+                ps.setString(9, f.getColorFilamento());
+                ps.setNull(10, java.sql.Types.NUMERIC);
+                ps.setNull(11, java.sql.Types.VARCHAR);
             } else if (trabajo instanceof GranFormato) {
                 GranFormato g = (GranFormato) trabajo;
                 ps.setNull(6, java.sql.Types.NUMERIC);
                 ps.setNull(7, java.sql.Types.NUMERIC);
-                ps.setInt(8, g.getAnchoPulgadas());
+                ps.setNull(8, java.sql.Types.NUMERIC);
+                ps.setNull(9, java.sql.Types.VARCHAR);
+                ps.setInt(10, g.getAnchoPulgadas());
+                ps.setString(11, g.getMatrerialSoporte());
             } else {
                 ps.setNull(6, java.sql.Types.NUMERIC);
                 ps.setNull(7, java.sql.Types.NUMERIC);
                 ps.setNull(8, java.sql.Types.NUMERIC);
+                ps.setNull(9, java.sql.Types.VARCHAR);
+                ps.setNull(10, java.sql.Types.NUMERIC);
+                ps.setNull(11, java.sql.Types.VARCHAR);
             }
 
-            ps.setInt(9, trabajo.getIdCliente());
+            ps.setInt(12, trabajo.getIdCliente());
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             System.out.println("error al insertar los datos: " + e.getMessage());
@@ -70,7 +82,7 @@ public class ImpresoraDAO implements TrabajoImpresionDAO {
     public ArrayList<TrabajoImpresion> ObtenerTodos() {
         ArrayList<TrabajoImpresion> lista = new ArrayList<>();
         String sql = "SELECT id, codigoTrabajo, tipo, fechaDeEntrega, precioInicial, estado, "
-                + "mililitroResina, pesoGramos, anchoPulgadas, id_cliente "
+                + "mililitroResina, durezaS, pesoGramos, colorFilamento, anchoPulgadas, materialSoporte, id_cliente "
                 + "FROM impresora ORDER BY id DESC";
 
         try (Connection conn = conexionDB.conexion();
@@ -89,13 +101,16 @@ public class ImpresoraDAO implements TrabajoImpresionDAO {
 
                 if ("Resina".equalsIgnoreCase(tipo)) {
                     int ml = rs.getInt("mililitroResina");
-                    lista.add(new Resina(id, codigo, fecha, precioInicial, estado, idCliente, ml));
+                    int dureza = rs.getInt("durezaS");
+                    lista.add(new Resina(id, codigo, fecha, precioInicial, estado, idCliente, ml, dureza));
                 } else if ("Filamento".equalsIgnoreCase(tipo)) {
                     double gramos = rs.getDouble("pesoGramos");
-                    lista.add(new Filamento(id, codigo, fecha, precioInicial, estado, idCliente, gramos));
+                    String color = rs.getString("colorFilamento");
+                    lista.add(new Filamento(id, codigo, fecha, precioInicial, estado, idCliente, gramos, color));
                 } else if ("GranFormato".equalsIgnoreCase(tipo) || "Gran formato".equalsIgnoreCase(tipo)) {
                     int pulgadas = rs.getInt("anchoPulgadas");
-                    lista.add(new GranFormato(id, codigo, fecha, precioInicial, estado, idCliente, pulgadas));
+                    String material = rs.getString("materialSoporte");
+                    lista.add(new GranFormato(id, codigo, fecha, precioInicial, estado, idCliente, pulgadas, material));
                 }
             }
         } catch (SQLException e) {
@@ -107,8 +122,8 @@ public class ImpresoraDAO implements TrabajoImpresionDAO {
     @Override
     public boolean actualizar(TrabajoImpresion trabajo) {
         String sql = "UPDATE impresora SET codigoTrabajo = ?, tipo = ?, fechaDeEntrega = ?, "
-                + "precioInicial = ?, estado = ?, mililitroResina = ?, pesoGramos = ?, "
-                + "anchoPulgadas = ?, id_cliente = ? WHERE id = ?";
+                + "precioInicial = ?, estado = ?, mililitroResina = ?, durezaS = ?, pesoGramos = ?, colorFilamento = ?"
+                + "anchoPulgadas = ?, materialSoporte = ?, id_cliente = ? WHERE id = ?"; 
 
         try (Connection conn = conexionDB.conexion();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -122,26 +137,38 @@ public class ImpresoraDAO implements TrabajoImpresionDAO {
             if (trabajo instanceof Resina) {
                 Resina r = (Resina) trabajo;
                 ps.setInt(6, r.getMililitroResina());
-                ps.setNull(7, java.sql.Types.NUMERIC);
+                ps.setInt(7, r.getDurezaS());
                 ps.setNull(8, java.sql.Types.NUMERIC);
+                ps.setNull(9, java.sql.Types.VARCHAR);
+                ps.setNull(10, java.sql.Types.NUMERIC);
+                ps.setNull(11, java.sql.Types.VARCHAR);
             } else if (trabajo instanceof Filamento) {
                 Filamento f = (Filamento) trabajo;
                 ps.setNull(6, java.sql.Types.NUMERIC);
-                ps.setDouble(7, f.getPesoGramos());
-                ps.setNull(8, java.sql.Types.NUMERIC);
+                ps.setNull(7, java.sql.Types.NUMERIC);
+                ps.setDouble(8, f.getPesoGramos());
+                ps.setString(9, f.getColorFilamento());
+                ps.setNull(10, java.sql.Types.NUMERIC);
+                ps.setNull(11, java.sql.Types.VARCHAR);
             } else if (trabajo instanceof GranFormato) {
                 GranFormato g = (GranFormato) trabajo;
                 ps.setNull(6, java.sql.Types.NUMERIC);
                 ps.setNull(7, java.sql.Types.NUMERIC);
-                ps.setInt(8, g.getAnchoPulgadas());
+                ps.setNull(8, java.sql.Types.NUMERIC);
+                ps.setNull(9, java.sql.Types.VARCHAR);
+                ps.setInt(10, g.getAnchoPulgadas());
+                ps.setString(11, g.getMatrerialSoporte());
             } else {
                 ps.setNull(6, java.sql.Types.NUMERIC);
                 ps.setNull(7, java.sql.Types.NUMERIC);
                 ps.setNull(8, java.sql.Types.NUMERIC);
+                ps.setNull(9, java.sql.Types.VARCHAR);
+                ps.setNull(10, java.sql.Types.NUMERIC);
+                ps.setNull(11, java.sql.Types.VARCHAR);
             }
 
-            ps.setInt(9, trabajo.getIdCliente());
-            ps.setInt(10, trabajo.getId());
+            ps.setInt(12, trabajo.getIdCliente());
+            ps.setInt(13, trabajo.getId());
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             System.out.println("error al actualizar el trabajo: " + e.getMessage());
@@ -153,9 +180,8 @@ public class ImpresoraDAO implements TrabajoImpresionDAO {
     public boolean eliminar(int id) {
         String sql = "DELETE FROM impresora WHERE id = ?";
 
-        try (Connection conn = conexionDB.conexion();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-
+        try(Connection conn = conexionDB.conexion();
+            PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, id);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
