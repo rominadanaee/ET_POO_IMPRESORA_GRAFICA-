@@ -1,4 +1,0 @@
-{
-  "maven.executable.path": "${workspaceFolder}\\apache-maven-3.9.9\\bin\\mvn.cmd",
-  "java.configuration.updateBuildConfiguration": "disabled"
-}
